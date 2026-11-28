@@ -2,6 +2,7 @@ using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Runtime.InteropServices;
+using VoiceInk.Windows.Services;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Forms;
@@ -193,12 +194,12 @@ public sealed class OverlayWindow : Window
 			CornerRadius = new CornerRadius(20.0),
 			Padding = new Thickness(8.0, 6.0, 16.0, 6.0),
 			Child = stackPanel,
-			Effect = new DropShadowEffect
+			Effect = (PerformanceTuning.LowEnd ? null : new DropShadowEffect
 			{
 				BlurRadius = 14.0,
 				Opacity = 0.45,
 				ShadowDepth = 2.0
-			},
+			}),
 			Margin = new Thickness(14.0)
 		};
 		base.Content = _pill;
@@ -276,6 +277,7 @@ public sealed class OverlayWindow : Window
 		BeginAnimation(UIElement.OpacityProperty, new DoubleAnimation(1.0, TimeSpan.FromMilliseconds(120L, 0L)));
 		if (!_tick.IsEnabled)
 		{
+			_tick.Interval = TimeSpan.FromMilliseconds(PerformanceTuning.OverlayFrameMs);
 			_anim.Restart();
 			_tick.Start();
 		}

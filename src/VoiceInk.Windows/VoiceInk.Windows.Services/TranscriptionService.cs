@@ -46,7 +46,11 @@ public static class TranscriptionService
 		{
 			return Task.CompletedTask;
 		}
-		return Task.Run(() => Local.PrewarmAsync(modelId2, language2));
+		return Task.Run(async delegate
+		{
+			await Task.Delay(PerformanceTuning.PrewarmDelayMs);
+			await Local.PrewarmAsync(modelId2, language2);
+		});
 	}
 
 	public static async Task<string> TranscribeAsync(float[] samples16k, ResolvedConfig cfg, IReadOnlyList<string> vocabulary, CancellationToken ct = default(CancellationToken))

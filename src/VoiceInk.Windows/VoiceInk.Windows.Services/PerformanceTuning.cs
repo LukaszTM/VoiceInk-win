@@ -84,7 +84,30 @@ public static class PerformanceTuning
 		}
 	}
 
-	public static string Summary => $"Whisper threads: {WhisperThreads}, unload model after: {IdleUnloadMinutes} min, on battery: {OnBattery}, RAM: {TotalMemoryGb:0.0} GB";
+	/// <summary>A computer with few cores or little memory.</summary>
+	public static bool LowEnd
+	{
+		get
+		{
+			double gb = TotalMemoryGb;
+			return Environment.ProcessorCount <= 4 || (gb > 0.0 && gb <= 8.5);
+		}
+	}
+
+	/// <summary>
+	/// Milliseconds between recorder overlay frames: 30 fps normally, 15 fps on
+	/// low-end hardware or on battery, where the animation would otherwise
+	/// compete with the transcription for the CPU.
+	/// </summary>
+	public static int OverlayFrameMs => (LowEnd || OnBattery) ? 66 : 33;
+
+	/// <summary>
+	/// Delay before the speech model is warmed up after launch, so that on a
+	/// slow computer the window and tray icon appear first.
+	/// </summary>
+	public static int PrewarmDelayMs => (LowEnd || OnBattery) ? 6000 : 1000;
+
+	public static string Summary => $"Whisper threads: {WhisperThreads}, unload model after: {IdleUnloadMinutes} min, on battery: {OnBattery}, low-end: {LowEnd}, RAM: {TotalMemoryGb:0.0} GB";
 
 	private static int EnvInt(string name)
 	{
