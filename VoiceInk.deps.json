@@ -7,7 +7,7 @@
   "targets": {
     ".NETCoreApp,Version=v9.0": {},
     ".NETCoreApp,Version=v9.0/win-x64": {
-      "VoiceInk/0.1.0": {
+      "VoiceInk/1.0.0": {
         "dependencies": {
           "NAudio": "3.3.0",
           "Whisper.net": "1.9.1",
@@ -678,49 +678,49 @@
         },
         "native": {
           "Microsoft.DiaSymReader.Native.amd64.dll": {
-            "fileVersion": "14.42.34436.0"
+            "fileVersion": "0.0.0.0"
           },
           "System.IO.Compression.Native.dll": {
-            "fileVersion": "9.0.1326.6317"
+            "fileVersion": "0.0.0.0"
           },
           "clretwrc.dll": {
-            "fileVersion": "9.0.1326.6317"
+            "fileVersion": "0.0.0.0"
           },
           "clrgc.dll": {
-            "fileVersion": "9.0.1326.6317"
+            "fileVersion": "0.0.0.0"
           },
           "clrgcexp.dll": {
-            "fileVersion": "9.0.1326.6317"
+            "fileVersion": "0.0.0.0"
           },
           "clrjit.dll": {
-            "fileVersion": "9.0.1326.6317"
+            "fileVersion": "0.0.0.0"
           },
           "coreclr.dll": {
-            "fileVersion": "9.0.1326.6317"
+            "fileVersion": "0.0.0.0"
           },
           "createdump.exe": {
-            "fileVersion": "9.0.1326.6317"
+            "fileVersion": "0.0.0.0"
           },
           "hostfxr.dll": {
-            "fileVersion": "9.0.1326.6317"
+            "fileVersion": "0.0.0.0"
           },
           "hostpolicy.dll": {
-            "fileVersion": "9.0.1326.6317"
+            "fileVersion": "0.0.0.0"
           },
           "mscordaccore.dll": {
-            "fileVersion": "9.0.1326.6317"
+            "fileVersion": "0.0.0.0"
           },
           "mscordaccore_amd64_amd64_9.0.1326.6317.dll": {
-            "fileVersion": "9.0.1326.6317"
+            "fileVersion": "0.0.0.0"
           },
           "mscordbi.dll": {
-            "fileVersion": "9.0.1326.6317"
+            "fileVersion": "0.0.0.0"
           },
           "mscorrc.dll": {
-            "fileVersion": "9.0.1326.6317"
+            "fileVersion": "0.0.0.0"
           },
           "msquic.dll": {
-            "fileVersion": "2.4.8.0"
+            "fileVersion": "0.0.0.0"
           }
         }
       },
@@ -728,7 +728,7 @@
         "runtime": {
           "Accessibility.dll": {
             "assemblyVersion": "4.0.0.0",
-            "fileVersion": "9.0.1326.6403"
+            "fileVersion": "4.0.0.0"
           },
           "DirectWriteForwarder.dll": {
             "assemblyVersion": "9.0.0.0",
@@ -828,7 +828,7 @@
           },
           "System.Diagnostics.EventLog.Messages.dll": {
             "assemblyVersion": "9.0.0.0",
-            "fileVersion": "0.0.0.0"
+            "fileVersion": "9.0.1326.6317"
           },
           "System.Diagnostics.EventLog.dll": {
             "assemblyVersion": "9.0.0.0",
@@ -957,19 +957,19 @@
         },
         "native": {
           "D3DCompiler_47_cor3.dll": {
-            "fileVersion": "10.0.22621.3233"
+            "fileVersion": "0.0.0.0"
           },
           "PenImc_cor3.dll": {
-            "fileVersion": "9.0.1326.6501"
+            "fileVersion": "0.0.0.0"
           },
           "PresentationNative_cor3.dll": {
-            "fileVersion": "9.0.26.6204"
+            "fileVersion": "0.0.0.0"
           },
           "vcruntime140_cor3.dll": {
-            "fileVersion": "14.44.35211.0"
+            "fileVersion": "0.0.0.0"
           },
           "wpfgfx_cor3.dll": {
-            "fileVersion": "9.0.1326.6501"
+            "fileVersion": "0.0.0.0"
           }
         }
       },
@@ -1112,7 +1112,7 @@
     }
   },
   "libraries": {
-    "VoiceInk/0.1.0": {
+    "VoiceInk/1.0.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

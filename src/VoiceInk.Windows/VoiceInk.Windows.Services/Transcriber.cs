@@ -19,6 +19,10 @@ public sealed class Transcriber : IDisposable
 
 	private readonly SemaphoreSlim _gate = new SemaphoreSlim(1, 1);
 
+	private readonly Timer _idleTimer;
+
+	private long _lastUse = Environment.TickCount64;
+
 	private static readonly Regex NonSpeech = new Regex("\\[(BLANK_AUDIO|MUSIC|NOISE|SILENCE|Music|Silence|Applause|Laughter)\\]|\\((music|silence|noise)\\)", RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
 	public static string RuntimeNote
@@ -40,6 +44,14 @@ public sealed class Transcriber : IDisposable
 		}
 	}
 
+	public Transcriber()
+	{
+		_idleTimer = new Timer(delegate
+		{
+			UnloadIfIdle();
+		}, null, TimeSpan.FromMinutes(1.0), TimeSpan.FromMinutes(1.0));
+	}
+
 	public Task<string> TranscribeAsync(float[] samples, AppSettings s)
 	{
 		return TranscribeAsync(samples, s.ModelName, s.Language, s.Vocabulary, CancellationToken.None);
@@ -55,15 +67,9 @@ public sealed class Transcriber : IDisposable
 		await _gate.WaitAsync(ct);
 		try
 		{
-			if (_factory == null || _loadedPath != path)
-			{
-				_factory?.Dispose();
-				_factory = null;
-				_factory = await Task.Run(() => WhisperFactory.FromPath(path), ct);
-				_loadedPath = path;
-			}
+			await LoadAsync(path, ct);
 			string language2 = (modelId.EndsWith(".en", StringComparison.OrdinalIgnoreCase) ? "en" : (string.IsNullOrEmpty(language) ? "auto" : ModelInfo.BaseCode(language)));
-			WhisperProcessorBuilder whisperProcessorBuilder = _factory.CreateBuilder().WithLanguage(language2).WithThreads(Math.Max(2, Environment.ProcessorCount));
+			WhisperProcessorBuilder whisperProcessorBuilder = _factory.CreateBuilder().WithLanguage(language2).WithThreads(PerformanceTuning.WhisperThreads);
 			if (vocabulary.Count > 0)
 			{
 				string text = string.Join(", ", vocabulary);
@@ -83,7 +89,74 @@ public sealed class Transcriber : IDisposable
 		}
 		finally
 		{
+			Interlocked.Exchange(ref _lastUse, Environment.TickCount64);
 			_gate.Release();
+		}
+	}
+
+	private async Task LoadAsync(string path, CancellationToken ct)
+	{
+		Interlocked.Exchange(ref _lastUse, Environment.TickCount64);
+		if (_factory == null || _loadedPath != path)
+		{
+			_factory?.Dispose();
+			_factory = null;
+			_loadedPath = null;
+			_factory = await Task.Run(() => WhisperFactory.FromPath(path), ct);
+			_loadedPath = path;
+		}
+	}
+
+	/// <summary>
+	/// Loads the model in the background if it is not in memory (after an idle
+	/// unload or a model switch), so it is ready when the recording ends.
+	/// </summary>
+	public async Task EnsureLoadedAsync(string modelId)
+	{
+		try
+		{
+			string path = ModelManager.PathFor(modelId);
+			if (!File.Exists(path))
+			{
+				return;
+			}
+			await _gate.WaitAsync();
+			try
+			{
+				await LoadAsync(path, CancellationToken.None);
+			}
+			finally
+			{
+				_gate.Release();
+			}
+		}
+		catch
+		{
+		}
+	}
+
+	private void UnloadIfIdle()
+	{
+		try
+		{
+			int minutes = PerformanceTuning.IdleUnloadMinutes;
+			if (minutes <= 0 || _factory == null || Environment.TickCount64 - Interlocked.Read(ref _lastUse) < (long)minutes * 60000L || !_gate.Wait(0))
+			{
+				return;
+			}
+			try
+			{
+				_factory?.Dispose();
+				_factory = null;
+				_loadedPath = null;
+			}
+			finally
+			{
+				_gate.Release();
+			}
+		}
+		catch
+		{
 		}
 	}
 
@@ -121,6 +194,7 @@ public sealed class Transcriber : IDisposable
 
 	public void Dispose()
 	{
+		_idleTimer.Dispose();
 		_factory?.Dispose();
 	}
 }

@@ -20,6 +20,24 @@ public static class TranscriptionService
 		Local.Unload();
 	}
 
+	/// <summary>Starts loading the local model for <paramref name="modelId"/> without blocking.</summary>
+	public static void PreloadLocal(string? modelId)
+	{
+		try
+		{
+			string text = (string.IsNullOrEmpty(modelId) ? "ggml-base" : modelId);
+			ModelInfo modelInfo = ModelCatalog.Find(text);
+			if (modelInfo == null || modelInfo.Kind == ModelKind.Local)
+			{
+				string id = modelInfo?.Id ?? text;
+				Task.Run(() => Local.EnsureLoadedAsync(id));
+			}
+		}
+		catch
+		{
+		}
+	}
+
 	public static Task PrewarmAsync(string modelId, string language)
 	{
 		string modelId2 = modelId;

@@ -21,6 +21,7 @@ public static class DiagnosticsService
 		stringBuilder.AppendLine("OS: " + RuntimeInformation.OSDescription + " (" + RuntimeInformation.OSArchitecture.ToString() + ")");
 		stringBuilder.AppendLine(".NET: " + RuntimeInformation.FrameworkDescription);
 		stringBuilder.AppendLine("CPU cores: " + Environment.ProcessorCount);
+		stringBuilder.AppendLine(PerformanceTuning.Summary);
 		try
 		{
 			stringBuilder.AppendLine("Total memory: " + GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 1048576 + " MB");

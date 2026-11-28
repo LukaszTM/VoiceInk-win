@@ -83,6 +83,7 @@ public sealed class DictationPipeline
 			_audio.Start(_cfg);
 			_recStart = DateTime.Now;
 			Set(PipelineState.Recording, _cfg.ModeName);
+			TranscriptionService.PreloadLocal(_cfg.ModelId);
 		}
 		catch (Exception ex)
 		{

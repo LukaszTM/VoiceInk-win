@@ -18,7 +18,6 @@
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
     <!-- Szybszy start na slabszych komputerach: kod aplikacji skompilowany z gory. -->
     <PublishReadyToRun>true</PublishReadyToRun>
     <TieredPGO>false</TieredPGO>
@@ -38,11 +37,23 @@
   <ItemGroup>
     <KnownFrameworkReference Update="Microsoft.NETCore.App;Microsoft.WindowsDesktop.App;Microsoft.WindowsDesktop.App.WPF;Microsoft.WindowsDesktop.App.WindowsForms" LatestRuntimeFrameworkVersion="9.0.13" />
     <KnownCrossgen2Pack Update="Microsoft.NETCore.App.Crossgen2" Crossgen2PackVersion="9.0.13" />
+    <KnownAppHostPack Update="Microsoft.NETCore.App" AppHostPackVersion="9.0.13" />
+  </ItemGroup>
+
+  <!-- Duze biblioteki WinRT: kompilacja z gory podwaja ich rozmiar, a prawie nic nie daje. -->
+  <ItemGroup>
+    <PublishReadyToRunExclude Include="Microsoft.Windows.SDK.NET.dll;WinRT.Runtime.dll" />
   </ItemGroup>
 
   <!-- Interfejs (app.xaml, settingswindow.xaml) jest dolaczony jako gotowy BAML. -->
   <ItemGroup>
     <EmbeddedResource Include="Resources/VoiceInk.g.resources" LogicalName="VoiceInk.g.resources" />
   </ItemGroup>
+
+  <!-- Paczka jest tylko dla Windows x64: usun biblioteki Whispera dla innych systemow (ok. 85 MB). -->
+  <Target Name="RemoveUnusedWhisperRuntimes" AfterTargets="Publish">
+    <RemoveDir Directories="$(PublishDir)runtimes/vulkan/linux-x64;$(PublishDir)runtimes/win-arm64;$(PublishDir)runtimes/win-x86" />
+    <RemoveDir Directories="$(PublishDir)runtimes/vulkan/linux-x64/;$(PublishDir)runtimes/linux-x64;$(PublishDir)runtimes/linux-arm64;$(PublishDir)runtimes/linux-arm;$(PublishDir)runtimes/osx-x64;$(PublishDir)runtimes/osx-arm64" />
+  </Target>
 
 </Project>
