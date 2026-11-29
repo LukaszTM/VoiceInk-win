@@ -76,3 +76,15 @@ Kod w `src/VoiceInk.Windows` został odtworzony z opublikowanego `VoiceInk.dll`
 (dekompilacja), dlatego nie ma komentarzy, a część nazw zmiennych jest
 automatyczna. Interfejs XAML jest dołączony jako skompilowany plik
 `Resources/VoiceInk.g.resources`.
+
+## Pochodzenie i licencja
+
+Ten program powstał na bazie [VoiceInk](https://github.com/Beingpax/VoiceInk)
+autorstwa Beingpax (aplikacja dla macOS) i jest jego nieoficjalną wersją dla
+Windows. Nie jest powiązany z autorami oryginału ani przez nich wspierany.
+
+Oryginał jest udostępniony na licencji GNU General Public License v3.0, dlatego
+ten program również jest na niej udostępniony — pełny tekst w pliku
+[LICENSE](LICENSE). W praktyce oznacza to, że każdy, kto dostaje program, ma
+prawo dostać także jego kod źródłowy (`src/`) i dalej go zmieniać oraz
+rozpowszechniać na tych samych warunkach.
