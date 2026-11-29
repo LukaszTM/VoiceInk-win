@@ -1,4 +1,19 @@
+# build output
 bin/
 obj/
-*.user
+publish/
+VoiceScr-Windows/
+*.zip
+# IDE / OS
 .vs/
+.idea/
+*.user
+*.suo
+.DS_Store
+Thumbs.db
+# local data and secrets
+*.part
+selftest-error.txt
+
+# installer built locally
+VoiceScr-Setup-*.exe

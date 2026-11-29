@@ -1,7 +1,7 @@
 # VoiceScr — praca lokalna
 
 Wszystko, czego potrzeba, żeby dalej rozwijać program na własnym komputerze.
-Stan na 29 listopada 2026, wersja 0.2.0.
+Wersja 0.2.0.
 
 ## 1. Co zainstalować
 
@@ -10,7 +10,7 @@ Stan na 29 listopada 2026, wersja 0.2.0.
 | Windows 10 lub 11, 64-bit | uruchamianie i testy | aplikacja jest tylko dla Windows x64 |
 | [.NET SDK 9](https://dotnet.microsoft.com/download/dotnet/9.0) | budowanie | dowolna wersja 9.0.x |
 | [Git](https://git-scm.com/download/win) | pobranie repozytorium | |
-| [NSIS 3](https://nsis.sourceforge.io/Download) | budowanie instalatora | tylko jeśli budujesz instalator |
+| [NSIS 3](https://nsis.sourceforge.io/Download) | budowanie instalatora | tylko jeśli budujesz instalator lokalnie |
 | Visual Studio 2022 (obciążenie „Programowanie aplikacji klasycznych .NET”) albo VS Code z C# Dev Kit | edycja i debugowanie | opcjonalne; wystarczy też sam `dotnet` |
 
 Sprawdzenie w PowerShell: `dotnet --version` (ma pokazać 9.0.x) i `git --version`.
@@ -26,18 +26,23 @@ cd VoiceInk-win
 git checkout ccr-7d136b2e-2b1j10
 ```
 
-Repozytorium jest duże (kilkaset MB), bo trzyma skompilowaną aplikację.
+Repozytorium nie zawiera już skompilowanej aplikacji, ale jej stare pliki są
+w historii gita, więc klon jest wciąż duży (kilkaset MB).
 
-## 3. Budowanie i uruchamianie
+## 3. Budowanie, testy i uruchamianie
 
 Wszystkie polecenia z katalogu głównego repozytorium.
 
 ```powershell
-# szybkie uruchomienie podczas pracy nad kodem
-dotnet run --project src/VoiceScr.Windows/VoiceScr.csproj -c Debug
+# budowanie i testy (77 testów)
+dotnet build VoiceScr.Windows.sln -c Release
+dotnet test  VoiceScr.Windows.sln -c Release
 
-# pełna paczka do rozdania (folder publish\, ok. 260 MB)
-dotnet publish src/VoiceScr.Windows/VoiceScr.csproj -c Release -o publish
+# szybkie uruchomienie podczas pracy nad kodem
+dotnet run --project src/VoiceScr.Windows -c Release
+
+# paczka do rozdania (folder publish\, ReadyToRun; LICENSE.txt trafia obok programu)
+dotnet publish src/VoiceScr.Windows -c Release -r win-x64 --self-contained true -o publish
 
 # instalator (wymaga NSIS)
 & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" /DSRC=$PWD\publish /DICON=$PWD\src\VoiceScr.Windows\app.ico /DVERSION=0.2.0 /DOUTFILE=$PWD\VoiceScr-Setup-0.2.0.exe installer\VoiceScr.nsi
@@ -49,97 +54,91 @@ Przydatne przełączniki `VoiceScr.exe`:
 - `--selftest plik.wav` — przepuszcza plik WAV (16 kHz, mono, 16 bit) przez całe
   dyktowanie i kończy program; błąd trafia do `%APPDATA%\VoiceScr\selftest-error.txt`.
 
-Folder `publish\` i plik instalatora nie są śledzone przez gita — nie dodawaj ich
-do commitów (patrz punkt 9).
+Folder `publish\` i plik instalatora nie są śledzone przez gita (`.gitignore`).
 
 ## 4. Układ repozytorium
 
 | Ścieżka | Zawartość |
 |---|---|
-| `src/VoiceScr.Windows/` | kod źródłowy (C#, WPF, .NET 9) i `VoiceScr.csproj` |
-| `src/VoiceScr.Windows/VoiceScr.Windows.Core/` | potok dyktowania, ustawienia, tłumaczenia (`Loc*.cs`) |
-| `src/VoiceScr.Windows/VoiceScr.Windows.Services/` | dźwięk, Whisper, skróty, wklejanie, AI, modele |
-| `src/VoiceScr.Windows/VoiceScr.Windows.UI/` i `UI.Pages/` | okna i strony ustawień |
-| `src/VoiceScr.Windows/Resources/` | skompilowany interfejs XAML (patrz punkt 5) |
+| `src/VoiceScr.Windows/` | kod źródłowy (C#, WPF, .NET 9) i `VoiceScr.Windows.csproj` |
+| `src/VoiceScr.Windows/Core/` | potok dyktowania, ustawienia, tłumaczenia (`Loc.Pl.*.cs`) |
+| `src/VoiceScr.Windows/Services/` | dźwięk, Whisper, skróty, wklejanie, AI, modele |
+| `src/VoiceScr.Windows/UI/` i `UI/Pages/` | okna i strony ustawień (XAML tylko `App.xaml` i `SettingsWindow.xaml`) |
+| `tests/VoiceScr.Windows.Tests/` | testy jednostkowe (xUnit) |
+| `docs/screenshots/` | zrzuty ekranu do README (jeszcze ze starą nazwą w interfejsie) |
 | `installer/VoiceScr.nsi` | skrypt instalatora |
-| `tools/ResGen/` | narzędzie do składania pliku zasobów interfejsu |
-| `.github/workflows/build.yml` | automatyczne budowanie i test na Windows |
-| pliki `*.dll`, `VoiceScr.exe` itd. w katalogu głównym | gotowa aplikacja (kopia folderu `publish\`) |
-| `README.md`, `LICENSE` | opis dla użytkownika, licencja GPL v3 |
+| `.github/workflows/build.yml` | budowanie, testy, test startu, test przejęcia danych, instalator, wydanie po tagu `v*` |
+| `README.md`, `README.pl.md`, `CONTRIBUTING.md`, `CHANGELOG.md` | opisy |
+| `LICENSE`, `NOTICE.md` | pełny tekst GPL v3 i informacja o pochodzeniu |
 
 Najważniejsze pliki przy typowych zmianach:
 
 | Chcę zmienić | Plik |
 |---|---|
-| przebieg nagranie → tekst → wklejenie | `Core/DictationPipeline.cs` |
-| skróty i tryby nagrywania | `Services/ShortcutService.cs`, `UI.Pages/ShortcutsPage.cs` |
-| rozpoznawanie lokalne (Whisper) | `Services/Transcriber.cs`, `Services/TranscriptionService.cs` |
+| przebieg nagranie → tekst → wklejenie, limit 60 min | `Core/DictationPipeline.cs` |
+| skróty i tryby nagrywania („stuknij lub przytrzymaj”) | `Services/Shortcuts/ShortcutService.cs`, `UI/Pages/ShortcutsPage.cs` |
+| rozpoznawanie lokalne (Whisper) | `Services/Transcriber.cs`, `Services/Transcription/TranscriptionService.cs` |
 | karta graficzna / procesor | `Services/Acceleration.cs` |
 | progi dla słabszych komputerów | `Services/PerformanceTuning.cs` |
 | podgląd tekstu na żywo | `Services/LivePreview.cs`, `UI/OverlayWindow.cs` |
-| listę modeli do pobrania | `Services/ModelCatalog.cs` |
-| polskie tłumaczenia | `Core/LocPl*.cs` (klucz = tekst angielski) |
+| listę modeli do pobrania | `Services/Transcription/ModelCatalog.cs` |
+| polskie tłumaczenia | `Core/Loc.Pl.*.cs` (klucz = tekst angielski) |
 
-## 5. Rzeczy nietypowe, o których trzeba wiedzieć
+## 5. Rzeczy, o których trzeba wiedzieć
 
-**Kod pochodzi z dekompilacji.** Oryginalnych źródeł nie było, więc kod odtworzono
-z `VoiceInk.dll` (ILSpy). Skutki: brak komentarzy, zmienne lokalne nazywają się
-`text2`, `num3` itd., a część konstrukcji wygląda nienaturalnie. Działa, ale
-czyta się gorzej. Jeśli odzyskasz oryginalne źródła (folder `VoiceInk.Windows`
-z pulpitu komputera, na którym powstała pierwsza wersja), warto przenieść do
-nich zmiany z tej gałęzi i dalej pracować na nich.
+**Kod jest oryginalnym kodem projektu**, z nazwą zmienioną na VoiceScr i z naniesionymi
+zmianami (wydajność, podgląd na żywo, przyspieszenie, tryb „stuknij lub przytrzymaj”).
+Komentarze i układ plików pochodzą z oryginału. Odtworzona z dekompilacji wersja
+(`src/VoiceScr.Windows` ze starego układu) została usunięta; zostaje w historii gita
+(commity `7d210f2` – `8de7607`).
 
-**Interfejs XAML jest dołączony w postaci skompilowanej.** Nie ma plików `.xaml`.
-Dwa pliki BAML (`Resources/app.baml`, `Resources/ui/settingswindow.baml`) są
-spakowane do `Resources/VoiceScr.g.resources`, a projekt dołącza ten plik.
-Prawie cały interfejs jest i tak budowany w kodzie C#, więc rzadko trzeba to
-ruszać. Po podmianie pliku BAML złóż zasoby od nowa:
+**Publikowanie wymaga `-r win-x64`.** Plik projektu nie ma na stałe `RuntimeIdentifier`,
+bo kolidowałoby to z projektem testowym. Bez `-r` nie powstanie paczka ReadyToRun.
 
-```powershell
-$r = "src/VoiceScr.Windows/Resources"
-dotnet run --project tools/ResGen -- $r/VoiceScr.g.resources app.baml $r/app.baml ui/settingswindow.baml $r/ui/settingswindow.baml
-```
+**Nazwa programu:** zestaw i plik wykonywalny to `VoiceScr`, przestrzenie nazw
+`VoiceScr.Windows.*`. Nazwa „VoiceInk” zostaje tylko w kodzie migracji
+(`Core/Settings.cs`, `Services/Data/DataSettings.cs`, `AiClient.cs`) i w komentarzach
+wskazujących oryginalny projekt.
 
-**Nazwa zestawu musi zostać `VoiceScr`.** Pliki BAML odwołują się do niej. Zmiana
-nazwy programu na inną wymaga poprawienia tej nazwy także wewnątrz plików BAML.
-
-**Wersja .NET jest przypięta do 9.0.13** w `VoiceScr.csproj` (sekcja
-`KnownFrameworkReference`). Żeby brać najnowsze poprawki .NET, usuń tę sekcję.
-
-**Wersję programu zmienia się w czterech miejscach:** `Properties/AssemblyInfo.cs`
-(trzy atrybuty), `<Version>` w `VoiceScr.csproj`, `VERSION` w
-`.github/workflows/build.yml` oraz parametr `/DVERSION` przy budowaniu instalatora.
+**Wersję programu zmienia się w trzech miejscach:** `<Version>` w
+`VoiceScr.Windows.csproj`, `VERSION` w `.github/workflows/build.yml` oraz parametr
+`/DVERSION` przy budowaniu instalatora (w `installer/VoiceScr.nsi` jest tylko wartość domyślna).
 
 ## 6. Dane programu na komputerze
 
 | Co | Gdzie |
 |---|---|
-| ustawienia, historia, słownik, logi | `%APPDATA%\VoiceScr\` |
+| ustawienia, historia, słownik | `%APPDATA%\VoiceScr\` |
 | pobrane modele | `%APPDATA%\VoiceScr\models\` |
-| log | `%APPDATA%\VoiceScr\voicescr.log` |
+| log | `%APPDATA%\VoiceScr\logs\voicescr.log` |
 | zainstalowany program | `%LOCALAPPDATA%\Programs\VoiceScr\` |
 | autostart | rejestr `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`, wartość `VoiceScr` |
 
 Czysty start (jak u nowego użytkownika): zamknij program i zmień nazwę folderu
 `%APPDATA%\VoiceScr`. Stary folder `%APPDATA%\VoiceInk` jest przy starcie
-automatycznie przenoszony do nowego.
+automatycznie przenoszony do nowego (o ile nowy jeszcze nie istnieje), a stary
+wpis autostartu `VoiceInk` zamieniany na `VoiceScr`.
 
 Zmienne środowiskowe do testów:
 
 - `VOICESCR_THREADS` — liczba wątków Whispera,
 - `VOICESCR_UNLOAD_MINUTES` — po ilu minutach bezczynności zwalniać model (0 = nigdy).
 
+Własne polecenia AI dostają zmienne `VOICESCR_*_PROMPT` oraz, dla starych poleceń,
+`VOICEINK_*_PROMPT`.
+
 Diagnostyka: **Settings → Diagnostics → Copy diagnostics** (wątki, RAM, czy
 komputer uznano za słaby, tryb karty graficznej).
 
 ## 7. Co jest sprawdzone, a co nie
 
-Sprawdzone automatycznie na Windows (GitHub Actions, serwer bez mikrofonu i bez
-karty graficznej):
+Sprawdzone automatycznie:
 
-- program się buduje, startuje i działa po 20 sekundach,
-- stary folder danych jest przejmowany,
-- instalator instaluje, zainstalowany program startuje, deinstalator usuwa.
+- 77 testów jednostkowych (`dotnet test`), w tym logika `PerformanceTuning`, wyboru
+  karta/procesor w `Acceleration`, przycinania podglądu i trybu „stuknij lub przytrzymaj”,
+- w GitHub Actions (serwer Windows bez mikrofonu i bez karty graficznej): program się
+  buduje, startuje i działa po 20 sekundach, stary folder danych jest przejmowany,
+  instalator instaluje, zainstalowany program startuje, deinstalator usuwa.
 
 **Niesprawdzone przez nikogo — do przetestowania na laptopie:**
 
@@ -152,22 +151,26 @@ karty graficznej):
 5. Karta graficzna: **Models → Acceleration** — jaki komunikat i czasy po pierwszym
    dyktowaniu; czy tekst w trybie „Karta graficzna” nie jest zniekształcony.
 6. Pobranie modeli „Base (Quantized)”, „Small”, „Small (Quantized)” — nazwy plików
-   nie były sprawdzone w źródle pobierania.
+   (`ggml-base-q5_1`, `ggml-small`, `ggml-small-q5_1`) nie były sprawdzone w źródle pobierania.
 7. Dyktowanie po ponad 5 minutach przerwy (model jest wtedy zwalniany z pamięci).
-8. Płynność na baterii i na słabszym sprzęcie.
+8. Limit 60 minut na jedno nagranie.
+9. Płynność na baterii i na słabszym sprzęcie.
 
-## 8. Co zostało zmienione względem pierwotnej paczki
+## 8. Co zostało zmienione względem oryginalnego kodu (0.1.0)
 
-- wydajność na słabszych laptopach: mniej wątków, zwalnianie modelu, lżejsza
-  nakładka, opóźnione rozgrzewanie, kompilacja ReadyToRun, mniejsza paczka,
+- wydajność na słabszych laptopach: mniej wątków, zwalnianie modelu, wczesne
+  ładowanie modelu przy starcie nagrywania, lżejsza nakładka, opóźnione
+  rozgrzewanie, kompilacja ReadyToRun, mniejsza paczka,
 - trzy lżejsze modele w katalogu,
 - podgląd tekstu na żywo,
 - automatyczny wybór karta graficzna / procesor z pomiarem i zabezpieczeniem,
-- tryb „stuknij lub przytrzymaj” na głównym skrócie i limit 60 minut na nagranie,
+- tryb „stuknij lub przytrzymaj” na głównym skrócie, ochrona przed kombinacją
+  klawiszy i limit 60 minut na nagranie,
 - instalator i automatyczne testy na Windows,
-- zmiana nazwy na VoiceScr, licencja GPL v3 i informacja o pochodzeniu.
+- zmiana nazwy na VoiceScr (bez nagłówka HTTP-Referer do OpenRoutera), licencja GPL v3
+  i informacja o pochodzeniu.
 
-Szczegóły każdej zmiany: `git log` na gałęzi roboczej oraz `README.md`.
+Szczegóły każdej zmiany: `git log` na gałęzi roboczej, `CHANGELOG.md` i `README.md`.
 
 ## 9. Zapisywanie zmian
 
@@ -177,14 +180,12 @@ git commit -m "Krótki opis zmiany"
 git push
 ```
 
-Każdy push ze zmianą w `src/`, `installer/` lub w pliku workflow uruchamia test
-na Windows. Wynik i gotowy instalator: GitHub → zakładka **Actions** → ostatnie
-uruchomienie → **Artifacts** (potrzebne zalogowanie; pliki wygasają po 90 dniach).
+Każdy push ze zmianą w `src/`, `tests/`, `installer/` lub w pliku workflow uruchamia
+budowanie i testy na Windows. Wynik i gotowy instalator: GitHub → zakładka **Actions** →
+ostatnie uruchomienie → **Artifacts** (potrzebne zalogowanie; pliki wygasają po 90 dniach).
+Wypchnięcie tagu `v*` tworzy dodatkowo wydanie z instalatorem i archiwum zip.
 
-Skompilowana aplikacja w katalogu głównym repozytorium nie odświeża się sama.
-Po zmianach w kodzie albo skopiuj do katalogu głównego zawartość `publish\`,
-albo — lepiej — usuń te pliki z repozytorium i rozdawaj wyłącznie instalator
-z Actions. Wtedy każda nowa wersja nie dokłada setek MB do historii.
+Skompilowanej aplikacji nie trzyma się już w repozytorium: rozdawaj instalator z Actions.
 
 ## 10. Otwarte sprawy
 
@@ -193,11 +194,10 @@ z Actions. Wtedy każda nowa wersja nie dokłada setek MB do historii.
 | Scalenie gałęzi roboczej z `main` | do decyzji; `main` ma nadal starą paczkę |
 | Nazwa repozytorium `VoiceInk-win` | zmienia się w ustawieniach repozytorium na GitHubie |
 | Ikona `app.ico` | nie wiadomo, czy pochodzi z oryginalnego VoiceInk; jeśli tak, wymienić |
+| Zrzuty ekranu w `docs/screenshots` | pokazują jeszcze nazwę VoiceInk; zrobić nowe |
 | Podpis cyfrowy instalatora | brak; SmartScreen ostrzega. Wymaga kupionego certyfikatu |
 | Automatyczne aktualizacje | brak |
 | Nazwa „VoiceScr” | nie sprawdzano znaków towarowych |
-| Testy jednostkowe | brak w repozytorium |
-| Binaria w repozytorium | patrz punkt 9 |
 
 ## 11. Licencja
 
