@@ -176,6 +176,7 @@ public static class DiagnosticsService
         sb.AppendLine(".NET: " + System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription);
         sb.AppendLine("CPU cores: " + Environment.ProcessorCount);
         sb.AppendLine(PerformanceTuning.Summary);
+        sb.AppendLine("Acceleration: " + AccelerationSettings.Current.Mode + ", " + TranscriptionService.LocalRuntimeNote + ", GPU failed: " + AccelerationSettings.Current.GpuFailed);
         try
         {
             var gc = GC.GetGCMemoryInfo();
