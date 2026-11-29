@@ -38,6 +38,26 @@ public static class TranscriptionService
 		}
 	}
 
+	/// <summary>True when <paramref name="modelId"/> is a local model that is already downloaded.</summary>
+	public static bool IsLocalReady(string? modelId)
+	{
+		string text = (string.IsNullOrEmpty(modelId) ? "ggml-base" : modelId);
+		ModelInfo modelInfo = ModelCatalog.Find(text);
+		if (modelInfo != null && modelInfo.Kind != ModelKind.Local)
+		{
+			return false;
+		}
+		return ModelManager.IsDownloaded(modelInfo?.Id ?? text);
+	}
+
+	/// <summary>Quick transcription of a recording in progress, for the live preview.</summary>
+	public static async Task<string> PreviewLocalAsync(float[] samples16k, ResolvedConfig cfg, CancellationToken ct)
+	{
+		string text = (string.IsNullOrEmpty(cfg.ModelId) ? "ggml-base" : cfg.ModelId);
+		ModelInfo modelInfo = ModelCatalog.Find(text);
+		return await Local.TranscribeAsync(samples16k, modelInfo?.Id ?? text, cfg.Language, Array.Empty<string>(), ct);
+	}
+
 	public static Task PrewarmAsync(string modelId, string language)
 	{
 		string modelId2 = modelId;

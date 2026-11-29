@@ -7,7 +7,7 @@
   "targets": {
     ".NETCoreApp,Version=v9.0": {},
     ".NETCoreApp,Version=v9.0/win-x64": {
-      "VoiceInk/1.0.0": {
+      "VoiceInk/0.2.0": {
         "dependencies": {
           "NAudio": "3.3.0",
           "Whisper.net": "1.9.1",
@@ -1112,7 +1112,7 @@
     }
   },
   "libraries": {
-    "VoiceInk/1.0.0": {
+    "VoiceInk/0.2.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

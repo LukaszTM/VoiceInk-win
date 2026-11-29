@@ -4,10 +4,35 @@ Dyktowanie głosowe do dowolnej aplikacji: przytrzymaj skrót, mów, puść — 
 zostanie wpisany tam, gdzie jest kursor. Rozpoznawanie mowy działa lokalnie
 (whisper.cpp), opcjonalnie przez usługi chmurowe.
 
-## Uruchomienie
+## Instalacja
 
-Pobierz zawartość repozytorium i uruchom `VoiceInk.exe` (Windows 10/11, 64-bit).
-Nie trzeba instalować .NET — środowisko jest dołączone do paczki.
+Uruchom `VoiceInk-Setup-0.2.0.exe` (Windows 10/11, 64-bit). Instalator:
+
+- instaluje aplikację dla bieżącego użytkownika w `%LOCALAPPDATA%\Programs\VoiceInk`
+  i nie wymaga uprawnień administratora,
+- dodaje skrót w menu Start (opcjonalnie na pulpicie) i wpis w „Aplikacje i funkcje”,
+- przy aktualizacji zastępuje pliki programu; ustawienia, historia i modele
+  (`%APPDATA%\VoiceInk`) zostają.
+
+Instalator nie jest podpisany cyfrowo, więc Windows SmartScreen pokaże
+ostrzeżenie („Więcej informacji” → „Uruchom mimo to”).
+
+Instalator powstaje automatycznie w GitHub Actions (zakładka **Actions** →
+ostatnie uruchomienie → **Artifacts**). Bez instalatora wystarczy pobrać
+zawartość repozytorium i uruchomić `VoiceInk.exe`; .NET jest dołączony.
+
+## Podgląd tekstu na żywo
+
+Podczas nagrywania nad paskiem nagrywania pojawia się rozpoznany dotąd tekst
+(ostatnie ok. 180 znaków). Podgląd:
+
+- działa tylko z modelami lokalnymi; przy modelach chmurowych jest pomijany,
+- co kilka sekund ponownie rozpoznaje ostatnie 25 s nagrania, więc zużywa
+  dodatkowo procesor — odstęp sam się wydłuża, gdy komputer nie nadąża,
+- jest orientacyjny: tekst końcowy powstaje z jednego przejścia po całym
+  nagraniu i może się nieznacznie różnić,
+- jest domyślnie wyłączony na słabym sprzęcie; przełącznik:
+  **Audio & Sounds → Recorder overlay → Show live text preview**.
 
 ## Słabsze komputery i laptopy
 
@@ -39,6 +64,12 @@ Wymagany .NET SDK 9.
 ```
 cd src/VoiceInk.Windows
 dotnet publish -c Release -o ../../publish
+```
+
+Instalator (wymaga [NSIS 3](https://nsis.sourceforge.io/)), z katalogu głównego:
+
+```
+makensis -DSRC=publish -DICON=src/VoiceInk.Windows/app.ico -DVERSION=0.2.0 installer/VoiceInk.nsi
 ```
 
 Kod w `src/VoiceInk.Windows` został odtworzony z opublikowanego `VoiceInk.dll`

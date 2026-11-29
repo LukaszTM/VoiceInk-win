@@ -233,6 +233,20 @@ public sealed class AudioService : IDisposable
 		}
 	}
 
+	/// <summary>Copy of the last <paramref name="maxSamples"/> samples of the recording in progress.</summary>
+	public float[] Snapshot(int maxSamples)
+	{
+		if (!_recording)
+		{
+			return Array.Empty<float>();
+		}
+		lock (_lock)
+		{
+			int num = Math.Min(maxSamples, _samples.Count);
+			return _samples.GetRange(_samples.Count - num, num).ToArray();
+		}
+	}
+
 	public float[] Stop()
 	{
 		if (!_recording)

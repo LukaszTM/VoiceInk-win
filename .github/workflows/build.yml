@@ -1,0 +1,81 @@
+name: Build and test on Windows
+
+on:
+  push:
+    branches: ["**"]
+    paths:
+      - "src/**"
+      - "installer/**"
+      - ".github/workflows/build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      VERSION: "0.2.0"
+      DOTNET_NOLOGO: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Publish
+        run: dotnet publish src/VoiceInk.Windows/VoiceInk.csproj -c Release -o publish
+
+      # Starts the real app and checks that it is still alive after 20 seconds.
+      - name: Smoke test (published folder)
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "publish\VoiceInk.exe" -ArgumentList "--multi" -PassThru
+          Start-Sleep -Seconds 20
+          $p.Refresh()
+          if ($p.HasExited) {
+            Get-WinEvent -LogName Application -MaxEvents 20 -ErrorAction SilentlyContinue |
+              Where-Object { $_.ProviderName -match '\.NET Runtime|Application Error' } |
+              Format-List TimeCreated, ProviderName, Message
+            throw "VoiceInk exited early with code $($p.ExitCode)"
+          }
+          "Running: PID $($p.Id), windows: $((Get-Process -Id $p.Id).MainWindowTitle)"
+          Get-ChildItem "$env:APPDATA\VoiceInk" -Recurse -ErrorAction SilentlyContinue | Select-Object FullName, Length
+          Stop-Process -Id $p.Id -Force
+
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
+          if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress }
+          & $nsis /V2 "/DSRC=$PWD\publish" "/DICON=$PWD\src\VoiceInk.Windows\app.ico" "/DVERSION=$env:VERSION" "/DOUTFILE=$PWD\VoiceInk-Setup-$env:VERSION.exe" installer\VoiceInk.nsi
+          if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
+
+      # Installs silently, starts the installed app, then uninstalls silently.
+      - name: Smoke test (installer)
+        shell: pwsh
+        run: |
+          $setup = "VoiceInk-Setup-$env:VERSION.exe"
+          Start-Process -FilePath $setup -ArgumentList "/S" -Wait
+          $dir = "$env:LOCALAPPDATA\Programs\VoiceInk"
+          if (-not (Test-Path "$dir\VoiceInk.exe")) { throw "Installer did not create $dir\VoiceInk.exe" }
+          if (-not (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\VoiceInk.lnk")) { throw "Start menu shortcut missing" }
+          $p = Start-Process -FilePath "$dir\VoiceInk.exe" -ArgumentList "--multi" -PassThru
+          Start-Sleep -Seconds 15
+          $p.Refresh()
+          if ($p.HasExited) { throw "Installed VoiceInk exited early with code $($p.ExitCode)" }
+          Stop-Process -Id $p.Id -Force
+          Start-Sleep -Seconds 2
+          Start-Process -FilePath "$dir\Uninstall.exe" -ArgumentList "/S" -Wait
+          Start-Sleep -Seconds 5
+          if (Test-Path "$dir\VoiceInk.exe") { throw "Uninstaller left $dir\VoiceInk.exe behind" }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VoiceInk-Setup-${{ env.VERSION }}
+          path: VoiceInk-Setup-${{ env.VERSION }}.exe
+          if-no-files-found: error

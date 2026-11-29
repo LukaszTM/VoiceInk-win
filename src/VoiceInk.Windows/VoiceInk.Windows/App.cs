@@ -64,6 +64,13 @@ public class App : System.Windows.Application
 		{
 			_overlay.SetLevel(l);
 		};
+		Pipeline.PreviewText += delegate(string t)
+		{
+			_overlay.Dispatcher.BeginInvoke((Action)delegate
+			{
+				_overlay.SetPreview(t);
+			});
+		};
 		Pipeline.Error += delegate(string msg)
 		{
 			Notify("VoiceInk", msg);

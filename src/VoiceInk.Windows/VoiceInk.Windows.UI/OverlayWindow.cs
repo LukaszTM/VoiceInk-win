@@ -104,6 +104,32 @@ public sealed class OverlayWindow : Window
 
 	private readonly Border _pill;
 
+	private readonly StackPanel _root = new StackPanel
+	{
+		Orientation = System.Windows.Controls.Orientation.Vertical
+	};
+
+	private readonly TextBlock _previewText = new TextBlock
+	{
+		Foreground = System.Windows.Media.Brushes.White,
+		FontSize = 13.0,
+		TextWrapping = TextWrapping.Wrap,
+		MaxWidth = 420.0
+	};
+
+	private readonly Border _previewBox = new Border
+	{
+		Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(232, 28, 28, 30)),
+		CornerRadius = new CornerRadius(12.0),
+		Padding = new Thickness(12.0, 8.0, 12.0, 8.0),
+		HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+		Visibility = Visibility.Collapsed,
+		IsHitTestVisible = false
+	};
+
+	/// <summary>Longest tail of the live preview that is shown.</summary>
+	private const int PreviewChars = 180;
+
 	private float _target;
 
 	private float _smooth;
@@ -202,7 +228,11 @@ public sealed class OverlayWindow : Window
 			}),
 			Margin = new Thickness(14.0)
 		};
-		base.Content = _pill;
+		_pill.HorizontalAlignment = System.Windows.HorizontalAlignment.Center;
+		_previewBox.Child = _previewText;
+		_root.Children.Add(_previewBox);
+		_root.Children.Add(_pill);
+		base.Content = _root;
 		_tick.Tick += delegate
 		{
 			Tick();
@@ -247,6 +277,11 @@ public sealed class OverlayWindow : Window
 		_bars.Visibility = ((!current.ShowVisualizer && meter) ? Visibility.Collapsed : Visibility.Visible);
 		_timer.Visibility = ((!meter || !current.ShowTimer) ? Visibility.Collapsed : Visibility.Visible);
 		_pill.Opacity = (double)Math.Clamp(current.OpacityPercent, 40, 100) / 100.0;
+		if (!meter || !_meter)
+		{
+			ClearPreview();
+		}
+		ArrangePreview(current.Position == "top" || current.Position == "cursor");
 		if (meter && !_meter)
 		{
 			_clock.Restart();
@@ -284,6 +319,58 @@ public sealed class OverlayWindow : Window
 		Tick();
 	}
 
+	/// <summary>Shows the text recognised so far under (or above) the pill while recording.</summary>
+	public void SetPreview(string text)
+	{
+		if (!_meter || !base.IsVisible)
+		{
+			return;
+		}
+		text = (text ?? "").Trim();
+		if (text.Length == 0)
+		{
+			return;
+		}
+		if (text.Length > PreviewChars)
+		{
+			int num = text.IndexOf(' ', text.Length - PreviewChars);
+			text = "\u2026" + text.Substring((num >= 0) ? (num + 1) : (text.Length - PreviewChars));
+		}
+		_previewText.Text = text;
+		_previewBox.Visibility = Visibility.Visible;
+		if (RecorderSettings.Current.Position == "cursor")
+		{
+			// Placed at the mouse when recording started; do not chase the cursor on every update.
+			return;
+		}
+		int v = _showVersion;
+		base.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, (Action)delegate
+		{
+			if (v == _showVersion)
+			{
+				Place();
+			}
+		});
+	}
+
+	private void ClearPreview()
+	{
+		_previewText.Text = "";
+		_previewBox.Visibility = Visibility.Collapsed;
+	}
+
+	/// <summary>Keeps the pill where it was: the preview grows away from the screen edge.</summary>
+	private void ArrangePreview(bool below)
+	{
+		int num = (below ? 1 : 0);
+		if (_root.Children.IndexOf(_previewBox) != num)
+		{
+			_root.Children.Remove(_previewBox);
+			_root.Children.Insert(num, _previewBox);
+		}
+		_previewBox.Margin = (below ? new Thickness(14.0, -6.0, 14.0, 14.0) : new Thickness(14.0, 14.0, 14.0, -6.0));
+	}
+
 	public void SetLevel(float level)
 	{
 		_target = Math.Clamp(level, 0f, 1f);
@@ -314,6 +401,10 @@ public sealed class OverlayWindow : Window
 	public void Preview()
 	{
 		ShowState(Loc.T("Preview"), System.Windows.Media.Brushes.Tomato, meter: true);
+		if (RecorderSettings.Current.LivePreview)
+		{
+			SetPreview(Loc.T("The text you dictate appears here while you speak."));
+		}
 		Stopwatch sw = Stopwatch.StartNew();
 		DispatcherTimer t = new DispatcherTimer
 		{

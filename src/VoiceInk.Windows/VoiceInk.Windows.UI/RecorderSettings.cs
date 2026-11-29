@@ -32,6 +32,10 @@ public sealed class RecorderSettings
 	public int OpacityPercent { get; set; } = 94;
 
 
+	/// <summary>Show the recognised text while still recording. Off by default on low-end computers.</summary>
+	public bool LivePreview { get; set; } = !VoiceInk.Windows.Services.PerformanceTuning.LowEnd;
+
+
 	public static RecorderSettings Current => _cur ?? (_cur = JsonStore.Load<RecorderSettings>("recorder"));
 
 	public void Save()

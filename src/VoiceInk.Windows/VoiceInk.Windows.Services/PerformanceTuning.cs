@@ -107,6 +107,9 @@ public static class PerformanceTuning
 	/// </summary>
 	public static int PrewarmDelayMs => (LowEnd || OnBattery) ? 6000 : 1000;
 
+	/// <summary>Shortest pause between two live preview passes.</summary>
+	public static int PreviewMinDelayMs => (LowEnd || OnBattery) ? 3000 : 1500;
+
 	public static string Summary => $"Whisper threads: {WhisperThreads}, unload model after: {IdleUnloadMinutes} min, on battery: {OnBattery}, low-end: {LowEnd}, RAM: {TotalMemoryGb:0.0} GB";
 
 	private static int EnvInt(string name)

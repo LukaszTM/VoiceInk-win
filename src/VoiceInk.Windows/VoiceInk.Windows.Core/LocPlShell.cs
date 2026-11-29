@@ -198,6 +198,8 @@ internal static class LocPlShell
 		dictionary["Show timer"] = "Pokaż licznik czasu";
 		dictionary["Show mode name"] = "Pokaż nazwę trybu";
 		dictionary["Show cancel button"] = "Pokaż przycisk anulowania";
+		dictionary["Show live text preview while recording (local models; uses more CPU)"] = "Pokazuj podgląd tekstu na żywo podczas nagrywania (modele lokalne; większe użycie procesora)";
+		dictionary["The text you dictate appears here while you speak."] = "Tutaj pojawia się dyktowany tekst, gdy mówisz.";
 		dictionary["Preview overlay"] = "Podgląd nakładki";
 		dictionary["No microphone found."] = "Nie znaleziono mikrofonu.";
 		dictionary["Preferred microphone unavailable, using {0}"] = "Preferowany mikrofon jest niedostępny, używam: {0}";

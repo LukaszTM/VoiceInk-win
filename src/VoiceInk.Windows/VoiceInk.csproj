@@ -10,6 +10,7 @@
     <UseWindowsForms>true</UseWindowsForms>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <AssemblyName>VoiceInk</AssemblyName>
+    <Version>0.2.0</Version>
     <RootNamespace>VoiceInk.Windows</RootNamespace>
     <Nullable>enable</Nullable>
     <LangVersion>latest</LangVersion>

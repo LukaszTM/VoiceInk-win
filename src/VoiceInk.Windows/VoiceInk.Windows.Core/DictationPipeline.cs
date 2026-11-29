@@ -28,6 +28,8 @@ public sealed class DictationPipeline
 
 	private string _lastText = "";
 
+	private readonly LivePreview _preview = new LivePreview();
+
 	public PipelineState State { get; private set; }
 
 	public string? ModeName => _cfg?.ModeName;
@@ -53,12 +55,19 @@ public sealed class DictationPipeline
 
 	public event Action<string>? Error;
 
+	/// <summary>Text recognised so far while recording (raised on a worker thread).</summary>
+	public event Action<string>? PreviewText;
+
 	public DictationPipeline(AudioService audio)
 	{
 		_audio = audio;
 		_audio.Level += delegate(float l)
 		{
 			this.Level?.Invoke(l);
+		};
+		_preview.Text += delegate(string t)
+		{
+			this.PreviewText?.Invoke(t);
 		};
 	}
 
@@ -84,6 +93,7 @@ public sealed class DictationPipeline
 			_recStart = DateTime.Now;
 			Set(PipelineState.Recording, _cfg.ModeName);
 			TranscriptionService.PreloadLocal(_cfg.ModelId);
+			_preview.Start(_audio, _cfg);
 		}
 		catch (Exception ex)
 		{
@@ -95,6 +105,7 @@ public sealed class DictationPipeline
 	{
 		if (State == PipelineState.Recording)
 		{
+			_preview.Stop();
 			_audio.Stop();
 			Set(PipelineState.Idle);
 		}
@@ -108,6 +119,7 @@ public sealed class DictationPipeline
 	{
 		if (State == PipelineState.Recording && _cfg != null)
 		{
+			_preview.Stop();
 			float[] samples = _audio.Stop();
 			double secs = (DateTime.Now - _recStart).TotalSeconds;
 			if ((double)samples.Length < 6400.0)

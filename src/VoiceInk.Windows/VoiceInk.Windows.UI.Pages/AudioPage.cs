@@ -447,6 +447,11 @@ public class AudioPage : System.Windows.Controls.UserControl
 			r.ShowCancelButton = v;
 			r.Save();
 		}));
+		stackPanel.Children.Add(SaUi.Check("Show live text preview while recording (local models; uses more CPU)", r.LivePreview, delegate(bool v)
+		{
+			r.LivePreview = v;
+			r.Save();
+		}));
 		stackPanel.Children.Add(SaUi.Row("", SaUi.Btn("Preview overlay", delegate
 		{
 			OverlayWindow.Instance?.Preview();
