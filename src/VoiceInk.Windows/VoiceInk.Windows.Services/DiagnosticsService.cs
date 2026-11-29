@@ -22,6 +22,7 @@ public static class DiagnosticsService
 		stringBuilder.AppendLine(".NET: " + RuntimeInformation.FrameworkDescription);
 		stringBuilder.AppendLine("CPU cores: " + Environment.ProcessorCount);
 		stringBuilder.AppendLine(PerformanceTuning.Summary);
+		stringBuilder.AppendLine("Acceleration: " + AccelerationSettings.Current.Mode + ", " + TranscriptionService.LocalRuntimeNote + ", GPU failed: " + AccelerationSettings.Current.GpuFailed);
 		try
 		{
 			stringBuilder.AppendLine("Total memory: " + GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 1048576 + " MB");

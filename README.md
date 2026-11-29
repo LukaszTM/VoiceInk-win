@@ -21,6 +21,25 @@ Instalator powstaje automatycznie w GitHub Actions (zakładka **Actions** →
 ostatnie uruchomienie → **Artifacts**). Bez instalatora wystarczy pobrać
 zawartość repozytorium i uruchomić `VoiceInk.exe`; .NET jest dołączony.
 
+## Zintegrowana karta graficzna
+
+Modele lokalne mogą działać na karcie graficznej (Vulkan) albo na procesorze.
+Na zintegrowanych kartach bywa różnie: nowsze układy przyspieszają
+rozpoznawanie, starsze są wolniejsze od procesora, a stare sterowniki potrafią
+zawiesić program. Dlatego domyślny tryb **Automatycznie**:
+
+1. przy pierwszym załadowaniu modelu mierzy czas na karcie i na procesorze,
+2. wybiera kartę tylko wtedy, gdy jest wyraźnie szybsza (o ponad 10%),
+3. zapamiętuje wynik osobno dla każdego modelu,
+4. jeśli program nie przetrwał próby użycia karty (awaria lub zawieszenie),
+   przy następnym uruchomieniu przechodzi na procesor.
+
+Pierwsze załadowanie modelu trwa przez to dłużej (model jest wczytywany kilka
+razy). Ustawienie i wynik pomiaru: **Models → Local models → Acceleration**
+(Automatycznie / Karta graficzna / Tylko procesor, przycisk „Zmierz ponownie”
+po aktualizacji sterowników). Do działania na karcie potrzebny jest sterownik
+z obsługą Vulkan; bez niego program używa procesora.
+
 ## Podgląd tekstu na żywo
 
 Podczas nagrywania nad paskiem nagrywania pojawia się rozpoznany dotąd tekst

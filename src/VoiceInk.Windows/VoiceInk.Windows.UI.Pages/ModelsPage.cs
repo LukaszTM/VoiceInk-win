@@ -405,6 +405,37 @@ public class ModelsPage : UserControl
 			FontSize = 11.0,
 			Margin = new Thickness(0.0, 0.0, 0.0, 6.0)
 		});
+		string[] accModes = new string[3] { "auto", "gpu", "cpu" };
+		ComboBox accCombo = SaUi.Combo(new string[3]
+		{
+			Loc.T("Automatic (measure and use the faster)"),
+			Loc.T("Graphics card (Vulkan)"),
+			Loc.T("Processor only")
+		}, Math.Max(0, Array.IndexOf(accModes, AccelerationSettings.Current.Mode)), delegate(int idx)
+		{
+			Acceleration.SetMode(accModes[idx]);
+			Rebuild();
+		}, 280.0);
+		Button accReset = new Button
+		{
+			Content = Loc.T("Measure again"),
+			Padding = new Thickness(10.0, 3.0, 10.0, 3.0),
+			VerticalAlignment = VerticalAlignment.Center
+		};
+		accReset.Click += delegate
+		{
+			Acceleration.ResetMeasurements();
+			Rebuild();
+		};
+		_root.Children.Add(SaUi.Row("Acceleration", accCombo, accReset));
+		_root.Children.Add(new TextBlock
+		{
+			Text = Acceleration.Status(DefaultId),
+			Foreground = Dim,
+			FontSize = 11.0,
+			TextWrapping = TextWrapping.Wrap,
+			Margin = new Thickness(0.0, 2.0, 0.0, 8.0)
+		});
 		StackPanel stackPanel = new StackPanel
 		{
 			Orientation = Orientation.Horizontal,

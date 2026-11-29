@@ -34,7 +34,7 @@ public sealed class Transcriber : IDisposable
 				RuntimeLibrary? loadedLibrary = RuntimeOptions.LoadedLibrary;
 				if (loadedLibrary.HasValue)
 				{
-					return $"Runtime: {loadedLibrary}" + (loadedLibrary.ToString().Contains("Cpu", StringComparison.OrdinalIgnoreCase) ? " (no GPU acceleration; add Whisper.net.Runtime.Cuda/Vulkan to enable)" : "");
+					return $"Runtime: {loadedLibrary}" +"";
 				}
 			}
 			catch
@@ -102,7 +102,7 @@ public sealed class Transcriber : IDisposable
 			_factory?.Dispose();
 			_factory = null;
 			_loadedPath = null;
-			_factory = await Task.Run(() => WhisperFactory.FromPath(path), ct);
+			_factory = await Task.Run(() => Acceleration.CreateFactoryAsync(path), ct);
 			_loadedPath = path;
 		}
 	}

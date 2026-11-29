@@ -55,6 +55,7 @@ public class App : System.Windows.Application
 			return;
 		}
 		Settings = AppSettings.Load();
+		Acceleration.Init();
 		History = new HistoryStore();
 		Audio = new AudioService();
 		Pipeline = new DictationPipeline(Audio);
