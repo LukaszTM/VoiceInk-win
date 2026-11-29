@@ -24,6 +24,22 @@ Instalator powstaje automatycznie w GitHub Actions (zakładka **Actions** →
 ostatnie uruchomienie → **Artifacts**). Bez instalatora wystarczy pobrać
 zawartość repozytorium i uruchomić `VoiceScr.exe`; .NET jest dołączony.
 
+## Dwa sposoby dyktowania
+
+Domyślnie oba są pod jednym klawiszem (prawy Ctrl), w trybie „Stuknij lub
+przytrzymaj”:
+
+- **Przytrzymanie** — mów, dopóki trzymasz klawisz; puszczenie kończy. Do
+  krótkich wypowiedzi.
+- **Stuknięcie** — nagrywanie trwa bez trzymania klawisza; drugie stuknięcie
+  kończy, Esc anuluje. Do dłuższych tekstów.
+
+Jeśli prawy Ctrl zostanie użyty w kombinacji z innym klawiszem, rozpoczęte
+nagranie jest porzucane. Jedno nagranie trwa najwyżej 60 minut; po tym czasie
+jest zatrzymywane i rozpoznawane. Skróty i tryb każdego z nich (Przełącznik /
+Przytrzymaj i mów / Stuknij lub przytrzymaj) ustawia się na stronie
+**Shortcuts**; drugi skrót nagrywania może mieć inny tryb niż pierwszy.
+
 ## Zintegrowana karta graficzna
 
 Modele lokalne mogą działać na karcie graficznej (Vulkan) albo na procesorze.

@@ -11,4 +11,7 @@ public sealed class ShortcutSettings
 
 
 	public bool Migrated { get; set; }
+
+	/// <summary>Set once the main shortcut has been switched to tap-or-hold (see ShortcutService.EnsureDefaults).</summary>
+	public bool TapOrHoldApplied { get; set; }
 }

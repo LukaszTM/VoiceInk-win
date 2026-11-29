@@ -67,8 +67,8 @@ public class ShortcutsPage : UserControl
 		StackPanel stackPanel = SaUi.Section(root2, "Recording", "Keys, key combinations, modifier-only keys (e.g. Right Ctrl) and mouse buttons (middle / side buttons) all work. Click a field, then press the shortcut.");
 		AddRecordingRow(stackPanel, ShortcutAction.Primary);
 		AddRecordingRow(stackPanel, ShortcutAction.Secondary);
-		stackPanel.Children.Add(SaUi.Note("Toggle: press to start, press again to stop.  Push to talk: records while held.  Hybrid: tap to toggle, hold to push-to-talk."));
-		stackPanel.Children.Add(SaUi.SliderRow("Hybrid hold threshold", 150.0, 1000.0, _svc.Settings.HybridThresholdMs, (double v) => (int)v + " ms", delegate(double v)
+		stackPanel.Children.Add(SaUi.Note("Toggle: press to start, press again to stop.  Push to talk: records while held.  Tap or hold: hold for a short phrase, or tap to dictate hands-free and tap again to finish (for longer texts)."));
+		stackPanel.Children.Add(SaUi.SliderRow("Tap or hold: hold threshold", 150.0, 1000.0, _svc.Settings.HybridThresholdMs, (double v) => (int)v + " ms", delegate(double v)
 		{
 			_svc.SetHybridThreshold((int)v);
 		}, 25.0));
@@ -126,7 +126,7 @@ public class ShortcutsPage : UserControl
 			_status.Text = m;
 		};
 		ShortcutBinding shortcutBinding = _svc.Get(a);
-		ComboBox comboBox = SaUi.Combo(new string[3] { "Toggle", "Push to talk", "Hybrid" }, (int)shortcutBinding.Mode, delegate(int i)
+		ComboBox comboBox = SaUi.Combo(new string[3] { "Toggle", "Push to talk", "Tap or hold" }, (int)shortcutBinding.Mode, delegate(int i)
 		{
 			_svc.SetRecordingMode(a, (RecordingMode)i);
 		}, 190.0);

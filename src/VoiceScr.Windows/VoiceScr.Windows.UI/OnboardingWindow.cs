@@ -357,7 +357,7 @@ public sealed class OnboardingWindow : Window
 		{
 			text = Loc.T("the shortcut key");
 		}
-		string text2 = (settings.HotkeyHold ? Loc.F("Hold {0}, speak, then release.", text) : Loc.F("Press {0} to start, speak, then press it again to stop.", text));
+		string text2 = (settings.HotkeyHold ? Loc.F("Hold {0}, speak, then release. For longer texts tap {0} once, speak freely, and tap it again to finish.", text) : Loc.F("Press {0} to start, speak, then press it again to stop.", text));
 		return Page(Loc.T("Your shortcut"), UiKit.Text(text2, 16.0, FontWeights.SemiBold), new TextBlock
 		{
 			Height = 10.0

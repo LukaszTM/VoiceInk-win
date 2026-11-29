@@ -18,6 +18,9 @@ public sealed class ShortcutService : IDisposable
 		public long DownAt;
 
 		public bool IgnoreNextUp;
+
+		/// <summary>Another key was pressed while a modifier-only shortcut was held: it was a key combination, not dictation.</summary>
+		public bool Chorded;
 	}
 
 	private readonly HotkeyService _hk;
@@ -119,10 +122,23 @@ public sealed class ShortcutService : IDisposable
 		if (!Settings.Migrated)
 		{
 			ShortcutBinding shortcutBinding = Get(ShortcutAction.Primary);
-			shortcutBinding.Mode = (_app.HotkeyHold ? RecordingMode.PushToTalk : RecordingMode.Toggle);
+			shortcutBinding.Mode = (_app.HotkeyHold ? RecordingMode.Hybrid : RecordingMode.Toggle);
+			Settings.TapOrHoldApplied = true;
 			shortcutBinding.Shortcut = FromLegacyVk(_app.HotkeyVk);
 			Get(ShortcutAction.Cancel).Shortcut = new Shortcut(ShortcutKind.Key, 27);
 			Settings.Migrated = true;
+			flag = true;
+		}
+		if (!Settings.TapOrHoldApplied)
+		{
+			// One key for both ways of dictating: hold it for a short phrase, tap it to
+			// dictate hands-free (needed for longer texts). Applied once to the old default.
+			ShortcutBinding shortcutBinding2 = Get(ShortcutAction.Primary);
+			if (shortcutBinding2.Mode == RecordingMode.PushToTalk)
+			{
+				shortcutBinding2.Mode = RecordingMode.Hybrid;
+			}
+			Settings.TapOrHoldApplied = true;
 			flag = true;
 		}
 		if (flag)
@@ -356,6 +372,14 @@ public sealed class ShortcutService : IDisposable
 					return true;
 				}
 			}
+			foreach (ShortcutBinding binding3 in Settings.Bindings)
+			{
+				Shortcut shortcut3 = binding3.Shortcut;
+				if (shortcut3 != null && shortcut3.Kind == ShortcutKind.ModifierOnly && StateOf(binding3.Action).Down)
+				{
+					StateOf(binding3.Action).Chorded = true;
+				}
+			}
 			return false;
 		}
 		bool result = _swallowedKeys.Remove(vk);
@@ -512,6 +536,7 @@ public sealed class ShortcutService : IDisposable
 		if (down)
 		{
 			st.DownAt = timestamp;
+			st.Chorded = false;
 		}
 		long heldMs = (down ? 0 : ((timestamp - st.DownAt) * 1000 / Stopwatch.Frequency));
 		ShortcutAction action = b.Action;
@@ -561,6 +586,11 @@ public sealed class ShortcutService : IDisposable
 			else if (st.IgnoreNextUp)
 			{
 				st.IgnoreNextUp = false;
+			}
+			else if (st.Chorded)
+			{
+				// e.g. Right Ctrl + C: the key was part of a combination, so drop the recording it started.
+				this.Cancel?.Invoke();
 			}
 			else if (heldMs >= Settings.HybridThresholdMs)
 			{

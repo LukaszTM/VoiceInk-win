@@ -54,6 +54,11 @@ internal static class LocPlShell
 		dictionary["Press Start test and say a few words. The bar should move when you speak."] = "Naciśnij Rozpocznij test i powiedz kilka słów. Pasek powinien się poruszać, gdy mówisz.";
 		dictionary["Cannot open the microphone: "] = "Nie można otworzyć mikrofonu: ";
 		dictionary["the shortcut key"] = "klawisz skrótu";
+		dictionary["Hold {0}, speak, then release. For longer texts tap {0} once, speak freely, and tap it again to finish."] = "Przytrzymaj {0}, mów, a następnie puść. Przy dłuższych tekstach stuknij {0} raz, mów swobodnie i stuknij ponownie, aby zakończyć.";
+		dictionary["Tap or hold"] = "Stuknij lub przytrzymaj";
+		dictionary["Tap or hold: hold threshold"] = "Stuknij lub przytrzymaj: próg przytrzymania";
+		dictionary["Toggle: press to start, press again to stop.  Push to talk: records while held.  Tap or hold: hold for a short phrase, or tap to dictate hands-free and tap again to finish (for longer texts)."] = "Przełącznik: naciśnij, aby zacząć, naciśnij ponownie, aby zakończyć.  Przytrzymaj i mów: nagrywa, dopóki trzymasz klawisz.  Stuknij lub przytrzymaj: przytrzymaj przy krótkiej wypowiedzi albo stuknij, aby dyktować bez trzymania, i stuknij ponownie, aby zakończyć (dłuższe teksty).";
+		dictionary["Recording stopped after {0} minutes (the limit for one recording)."] = "Nagrywanie zatrzymane po {0} minutach (limit jednego nagrania).";
 		dictionary["Hold {0}, speak, then release."] = "Przytrzymaj {0}, mów, a następnie puść.";
 		dictionary["Press {0} to start, speak, then press it again to stop."] = "Naciśnij {0}, aby zacząć, mów, a następnie naciśnij ponownie, aby zakończyć.";
 		dictionary["Your shortcut"] = "Twój skrót";

@@ -30,6 +30,11 @@ public sealed class DictationPipeline
 
 	private readonly LivePreview _preview = new LivePreview();
 
+	/// <summary>Longest single recording. A hands-free recording that was forgotten must not fill the memory.</summary>
+	private const int MaxRecordingMinutes = 60;
+
+	private CancellationTokenSource? _limitCts;
+
 	public PipelineState State { get; private set; }
 
 	public string? ModeName => _cfg?.ModeName;
@@ -94,6 +99,7 @@ public sealed class DictationPipeline
 			Set(PipelineState.Recording, _cfg.ModeName);
 			TranscriptionService.PreloadLocal(_cfg.ModelId);
 			_preview.Start(_audio, _cfg);
+			StartLimit();
 		}
 		catch (Exception ex)
 		{
@@ -101,8 +107,27 @@ public sealed class DictationPipeline
 		}
 	}
 
+	private void StartLimit()
+	{
+		_limitCts?.Cancel();
+		CancellationTokenSource cts = (_limitCts = new CancellationTokenSource());
+		System.Windows.Threading.Dispatcher ui = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+		Task.Delay(TimeSpan.FromMinutes(MaxRecordingMinutes), cts.Token).ContinueWith(delegate
+		{
+			ui.BeginInvoke((Action)delegate
+			{
+				if (!cts.IsCancellationRequested && State == PipelineState.Recording)
+				{
+					this.Error?.Invoke(Loc.F("Recording stopped after {0} minutes (the limit for one recording).", MaxRecordingMinutes));
+					StopAsync();
+				}
+			});
+		}, TaskContinuationOptions.OnlyOnRanToCompletion);
+	}
+
 	public void Cancel()
 	{
+		_limitCts?.Cancel();
 		if (State == PipelineState.Recording)
 		{
 			_preview.Stop();
@@ -119,6 +144,7 @@ public sealed class DictationPipeline
 	{
 		if (State == PipelineState.Recording && _cfg != null)
 		{
+			_limitCts?.Cancel();
 			_preview.Stop();
 			float[] samples = _audio.Stop();
 			double secs = (DateTime.Now - _recStart).TotalSeconds;
