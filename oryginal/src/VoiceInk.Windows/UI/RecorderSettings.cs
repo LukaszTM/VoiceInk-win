@@ -1,0 +1,23 @@
+using VoiceInk.Windows.Core;
+
+namespace VoiceInk.Windows.UI;
+
+/// <summary>Persisted to %APPDATA%\VoiceInk\recorder.json. Controls the mini recorder overlay.</summary>
+public sealed class RecorderSettings
+{
+    /// <summary>bottom | top | cursor</summary>
+    public string Position { get; set; } = "bottom";
+    /// <summary>active (window being dictated into) | cursor | primary | index</summary>
+    public string Screen { get; set; } = "active";
+    public int ScreenIndex { get; set; } = 0;
+    public int OffsetPx { get; set; } = 24;
+    public bool ShowVisualizer { get; set; } = true;
+    public bool ShowTimer { get; set; } = true;
+    public bool ShowModeName { get; set; } = true;
+    public bool ShowCancelButton { get; set; } = true;
+    public int OpacityPercent { get; set; } = 94;
+
+    static RecorderSettings? _cur;
+    public static RecorderSettings Current => _cur ??= JsonStore.Load<RecorderSettings>("recorder");
+    public void Save() { try { JsonStore.Save("recorder", this); } catch { } }
+}
