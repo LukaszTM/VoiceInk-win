@@ -1,5 +1,5 @@
 ; Instalator VoiceScr dla Windows (NSIS 3).
-; Budowanie:  makensis -DSRC=<folder z opublikowana aplikacja> -DICON=<app.ico> -DVERSION=0.2.0 installer/VoiceScr.nsi
+; Budowanie:  makensis -DSRC=<folder z opublikowana aplikacja> -DICON=src/VoiceScr.Windows/app.ico -DVERSION=0.2.0 installer/VoiceScr.nsi
 ; Instaluje dla biezacego uzytkownika, bez uprawnien administratora.
 
 Unicode true

@@ -3,14 +3,19 @@ name: Build and test on Windows
 on:
   push:
     branches: ["**"]
+    tags: ["v*"]
     paths:
       - "src/**"
+      - "tests/**"
       - "installer/**"
+      - "VoiceScr.Windows.sln"
+      - "LICENSE"
       - ".github/workflows/build.yml"
+  pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -27,8 +32,14 @@ jobs:
         with:
           dotnet-version: "9.0.x"
 
+      - name: Build
+        run: dotnet build VoiceScr.Windows.sln -c Release
+
+      - name: Test
+        run: dotnet test VoiceScr.Windows.sln -c Release --no-build
+
       - name: Publish
-        run: dotnet publish src/VoiceScr.Windows/VoiceScr.csproj -c Release -o publish
+        run: dotnet publish src/VoiceScr.Windows/VoiceScr.Windows.csproj -c Release -r win-x64 --self-contained true -o publish
 
       # Starts the real app and checks that it is still alive after 20 seconds.
       - name: Smoke test (published folder)
@@ -48,6 +59,7 @@ jobs:
           }
           if (-not (Test-Path "$env:APPDATA\VoiceScr\migration-test.txt")) { throw "Data folder of the previous name was not taken over" }
           if (Test-Path "$env:APPDATA\VoiceInk") { throw "Old data folder is still there" }
+          if (-not (Test-Path "publish\LICENSE.txt")) { throw "LICENSE.txt is missing from the package" }
           "Running: PID $($p.Id), windows: $((Get-Process -Id $p.Id).MainWindowTitle)"
           Get-ChildItem "$env:APPDATA\VoiceScr" -Recurse -ErrorAction SilentlyContinue | Select-Object FullName, Length
           Stop-Process -Id $p.Id -Force
@@ -84,3 +96,18 @@ jobs:
           name: VoiceScr-Setup-${{ env.VERSION }}
           path: VoiceScr-Setup-${{ env.VERSION }}.exe
           if-no-files-found: error
+
+      # A pushed tag v* also publishes a GitHub release with the installer and a zip of the program.
+      - name: Zip
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        run: Compress-Archive -Path publish\* -DestinationPath VoiceScr-Windows-win-x64.zip
+
+      - name: Create GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            VoiceScr-Setup-${{ env.VERSION }}.exe
+            VoiceScr-Windows-win-x64.zip
+          generate_release_notes: true
