@@ -49,9 +49,11 @@ static class LocPlShell
         ["Recording"] = "Nagrywanie",
         ["Keys, key combinations, modifier-only keys (e.g. Right Ctrl) and mouse buttons (middle / side buttons) all work. Click a field, then press the shortcut."] =
             "Działają pojedyncze klawisze, kombinacje, same klawisze modyfikujące (np. prawy Ctrl) oraz przyciski myszy (środkowy / boczne). Kliknij pole, a następnie naciśnij skrót.",
-        ["Toggle: press to start, press again to stop.  Push to talk: records while held.  Hybrid: tap to toggle, hold to push-to-talk."] =
-            "Przełącznik: naciśnij, aby zacząć, naciśnij ponownie, aby zakończyć.  Przytrzymaj i mów: nagrywa, dopóki trzymasz klawisz.  Hybrydowy: krótkie naciśnięcie przełącza, przytrzymanie działa jak „przytrzymaj i mów”.",
-        ["Hybrid hold threshold"] = "Próg przytrzymania (hybrydowy)",
+        ["Toggle: press to start, press again to stop.  Push to talk: records while held.  Tap or hold: hold for a short phrase, or tap to dictate hands-free and tap again to finish (for longer texts)."] =
+            "Przełącznik: naciśnij, aby zacząć, naciśnij ponownie, aby zakończyć.  Przytrzymaj i mów: nagrywa, dopóki trzymasz klawisz.  Stuknij lub przytrzymaj: przytrzymaj przy krótkiej wypowiedzi albo stuknij, aby dyktować bez trzymania, i stuknij ponownie, aby zakończyć (dłuższe teksty).",
+        ["Tap or hold: hold threshold"] = "Stuknij lub przytrzymaj: próg przytrzymania",
+        ["Recording stopped after {0} minutes (the limit for one recording)."] = "Nagrywanie zatrzymane po {0} minutach (limit jednego nagrania).",
+        ["Hold {0}, speak, then release. For longer texts tap {0} once, speak freely, and tap it again to finish."] = "Przytrzymaj {0}, mów, a następnie puść. Przy dłuższych tekstach stuknij {0} raz, mów swobodnie i stuknij ponownie, aby zakończyć.",
         ["Actions"] = "Akcje",
         ["Cancel only reacts while a recording or transcription is in progress, so Esc keeps working normally otherwise."] =
             "Anulowanie reaguje tylko podczas nagrywania lub transkrypcji, więc Esc działa normalnie w pozostałych sytuacjach.",
@@ -59,7 +61,7 @@ static class LocPlShell
         ["Switch the active mode instantly. Numbers follow the order of the Modes page."] = "Natychmiast przełączaj aktywny tryb. Numery odpowiadają kolejności na stronie Tryby.",
         ["Show mode shortcuts (1 - 10)"] = "Pokaż skróty trybów (1 - 10)",
         ["Reset to defaults"] = "Przywróć domyślne", ["Clear"] = "Wyczyść",
-        ["Toggle"] = "Przełącznik", ["Push to talk"] = "Przytrzymaj i mów", ["Hybrid"] = "Hybrydowy",
+        ["Toggle"] = "Przełącznik", ["Push to talk"] = "Przytrzymaj i mów", ["Tap or hold"] = "Stuknij lub przytrzymaj",
         ["Pasting"] = "Wklejanie", ["How the transcription is delivered to the focused app."] = "Jak transkrypcja jest dostarczana do aktywnej aplikacji.",
         ["Method"] = "Metoda", ["Use the mode's setting"] = "Użyj ustawienia trybu", ["Clipboard (Ctrl+V)"] = "Schowek (Ctrl+V)", ["Direct typing"] = "Bezpośrednie wpisywanie",
         ["Restore previous clipboard after pasting"] = "Przywróć poprzednią zawartość schowka po wklejeniu",

@@ -10,6 +10,7 @@ public enum ShortcutKind { Key = 0, ModifierOnly = 1, Mouse = 2 }
 [Flags]
 public enum ShortcutMods { None = 0, Ctrl = 1, Alt = 2, Shift = 4, Win = 8 }
 
+/// <summary>Hybrid is shown to the user as "Tap or hold".</summary>
 public enum RecordingMode { Toggle = 0, PushToTalk = 1, Hybrid = 2 }
 
 /// <summary>A user-configurable trigger: key combo, modifier-only key(s) or mouse button (+ modifiers).</summary>
@@ -124,9 +125,11 @@ public sealed class ShortcutBinding
 public sealed class ShortcutSettings
 {
     public List<ShortcutBinding> Bindings { get; set; } = new();
-    /// <summary>Hybrid mode: a press shorter than this is a tap (toggle), longer is push-to-talk.</summary>
+    /// <summary>Tap-or-hold mode: a press shorter than this is a tap (toggle), longer is push-to-talk.</summary>
     public int HybridThresholdMs { get; set; } = 350;
     public bool Migrated { get; set; }
+    /// <summary>Set once the main shortcut has been switched to tap-or-hold (see ShortcutService.EnsureDefaults).</summary>
+    public bool TapOrHoldApplied { get; set; }
 }
 
 public enum ShortcutError { None, PlainKeyNeedsModifier, ShiftNeedsMoreModifiers, ReservedBySystem, AlreadyUsed, UnsupportedMouse }

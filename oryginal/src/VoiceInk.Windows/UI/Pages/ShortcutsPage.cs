@@ -100,8 +100,8 @@ public class ShortcutsPage : UserControl
             "Keys, key combinations, modifier-only keys (e.g. Right Ctrl) and mouse buttons (middle / side buttons) all work. Click a field, then press the shortcut.");
         AddRecordingRow(rec, ShortcutAction.Primary);
         AddRecordingRow(rec, ShortcutAction.Secondary);
-        rec.Children.Add(SaUi.Note("Toggle: press to start, press again to stop.  Push to talk: records while held.  Hybrid: tap to toggle, hold to push-to-talk."));
-        rec.Children.Add(SaUi.SliderRow("Hybrid hold threshold", 150, 1000, _svc.Settings.HybridThresholdMs, v => (int)v + " ms", v => _svc.SetHybridThreshold((int)v), 25));
+        rec.Children.Add(SaUi.Note("Toggle: press to start, press again to stop.  Push to talk: records while held.  Tap or hold: hold for a short phrase, or tap to dictate hands-free and tap again to finish (for longer texts)."));
+        rec.Children.Add(SaUi.SliderRow("Tap or hold: hold threshold", 150, 1000, _svc.Settings.HybridThresholdMs, v => (int)v + " ms", v => _svc.SetHybridThreshold((int)v), 25));
 
         var act = SaUi.Section(root, "Actions");
         foreach (var a in new[] { ShortcutAction.Cancel, ShortcutAction.PasteLast, ShortcutAction.RetryLast })
@@ -129,7 +129,7 @@ public class ShortcutsPage : UserControl
         var r = new ShortcutRecorderControl(_svc, a);
         r.Message += m => _status.Text = m;
         var b = _svc.Get(a);
-        var mode = SaUi.Combo(new[] { "Toggle", "Push to talk", "Hybrid" }, (int)b.Mode, i => _svc.SetRecordingMode(a, (RecordingMode)i), 190);
+        var mode = SaUi.Combo(new[] { "Toggle", "Push to talk", "Tap or hold" }, (int)b.Mode, i => _svc.SetRecordingMode(a, (RecordingMode)i), 190);
         parent.Children.Add(SaUi.Row(ShortcutActions.DisplayName(a), r, SaUi.Btn("Clear", r.Clear), mode));
     }
 

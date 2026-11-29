@@ -175,7 +175,7 @@ public sealed class OnboardingWindow : Window
         var s = App.Instance.Settings;
         string key;
         try { key = ((System.Windows.Forms.Keys)s.HotkeyVk).ToString(); } catch { key = Loc.T("the shortcut key"); }
-        var how = s.HotkeyHold ? Loc.F("Hold {0}, speak, then release.", key) : Loc.F("Press {0} to start, speak, then press it again to stop.", key);
+        var how = s.HotkeyHold ? Loc.F("Hold {0}, speak, then release. For longer texts tap {0} once, speak freely, and tap it again to finish.", key) : Loc.F("Press {0} to start, speak, then press it again to stop.", key);
         return Page(Loc.T("Your shortcut"), UiKit.Text(how, 16, FontWeights.SemiBold),
             new TextBlock { Height = 10 },
             UiKit.Text(Loc.T("VoiceInk pastes the text where your cursor is. You can change the shortcut, add modes and turn on AI enhancement from the Shortcuts, Modes and Enhancement pages.")));

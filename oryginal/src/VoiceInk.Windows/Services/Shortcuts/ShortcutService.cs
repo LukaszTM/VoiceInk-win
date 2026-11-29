@@ -47,7 +47,30 @@ public sealed class ShortcutService : IDisposable
         public bool Down;
         public long DownAt;
         public bool IgnoreNextUp;
+        /// <summary>Another key was pressed while a modifier-only shortcut was held: it was a key combination, not dictation.</summary>
+        public bool Chorded;
     }
+
+    /// <summary>What releasing a tap-or-hold key does.</summary>
+    public enum TapOrHoldRelease { Nothing, StopRecording, DropRecording }
+
+    /// <summary>
+    /// Release of a tap-or-hold key: the release of the press that stopped a recording is ignored, a key used in a
+    /// combination (e.g. Right Ctrl + C) drops the recording it started, a long press ends the recording
+    /// (push to talk) and a short tap leaves it running until the next press.
+    /// </summary>
+    public static TapOrHoldRelease ReleaseOfTapOrHold(bool ignoreNextUp, bool chorded, long heldMs, int thresholdMs)
+    {
+        if (ignoreNextUp) return TapOrHoldRelease.Nothing;
+        if (chorded) return TapOrHoldRelease.DropRecording;
+        return heldMs >= thresholdMs ? TapOrHoldRelease.StopRecording : TapOrHoldRelease.Nothing;
+    }
+
+    /// <summary>Mode of the main shortcut taken over from the single-key setting of earlier versions.</summary>
+    public static RecordingMode ModeFromLegacy(bool hold) => hold ? RecordingMode.Hybrid : RecordingMode.Toggle;
+
+    /// <summary>One key for both ways of dictating: push to talk, the old default, becomes tap or hold. Other modes were chosen on purpose.</summary>
+    public static RecordingMode ToTapOrHold(RecordingMode mode) => mode == RecordingMode.PushToTalk ? RecordingMode.Hybrid : mode;
 
     readonly Dictionary<ShortcutAction, State> _state = new();
     readonly HashSet<int> _held = new();         // currently held modifier vks (specific, non-injected)
@@ -93,10 +116,19 @@ public sealed class ShortcutService : IDisposable
         if (!Settings.Migrated)
         {
             var p = Get(ShortcutAction.Primary);
-            p.Mode = _app.HotkeyHold ? RecordingMode.PushToTalk : RecordingMode.Toggle;
+            p.Mode = ModeFromLegacy(_app.HotkeyHold);
+            Settings.TapOrHoldApplied = true;
             p.Shortcut = FromLegacyVk(_app.HotkeyVk);
             Get(ShortcutAction.Cancel).Shortcut = new Shortcut(ShortcutKind.Key, 0x1B);
             Settings.Migrated = true;
+            dirty = true;
+        }
+        if (!Settings.TapOrHoldApplied)
+        {
+            // Applied once to the old default, so a later choice of push to talk is kept.
+            var p = Get(ShortcutAction.Primary);
+            p.Mode = ToTapOrHold(p.Mode);
+            Settings.TapOrHoldApplied = true;
             dirty = true;
         }
         if (dirty) Save();
@@ -250,6 +282,9 @@ public sealed class ShortcutService : IDisposable
                 Fire(b, true);
                 return true;
             }
+            // A key pressed while a modifier-only shortcut is held makes it a key combination.
+            foreach (var b in Settings.Bindings)
+                if (b.Shortcut is { Kind: ShortcutKind.ModifierOnly } && StateOf(b.Action).Down) StateOf(b.Action).Chorded = true;
             return false;
         }
         else
@@ -361,7 +396,7 @@ public sealed class ShortcutService : IDisposable
         var st = StateOf(b.Action);
         st.Down = down;
         long now = Stopwatch.GetTimestamp();
-        if (down) st.DownAt = now;
+        if (down) { st.DownAt = now; st.Chorded = false; }
         long heldMs = down ? 0 : (now - st.DownAt) * 1000 / Stopwatch.Frequency;
         var action = b.Action; var mode = b.Mode;
         _ui.BeginInvoke(() => Dispatch(action, mode, down, heldMs, st));
@@ -380,7 +415,7 @@ public sealed class ShortcutService : IDisposable
                 case RecordingMode.PushToTalk:
                     if (down) PushToTalkDown?.Invoke(); else PushToTalkUp?.Invoke();
                     break;
-                default: // Hybrid: tap = toggle, hold = push-to-talk
+                default: // Tap or hold: tap = toggle, hold = push-to-talk
                     if (down)
                     {
                         if (IsRecordingProvider()) { st.IgnoreNextUp = true; ToggleRecord?.Invoke(); }
@@ -388,8 +423,10 @@ public sealed class ShortcutService : IDisposable
                     }
                     else
                     {
-                        if (st.IgnoreNextUp) { st.IgnoreNextUp = false; break; }
-                        if (heldMs >= Settings.HybridThresholdMs) PushToTalkUp?.Invoke();
+                        var release = ReleaseOfTapOrHold(st.IgnoreNextUp, st.Chorded, heldMs, Settings.HybridThresholdMs);
+                        st.IgnoreNextUp = false;
+                        if (release == TapOrHoldRelease.StopRecording) PushToTalkUp?.Invoke();
+                        else if (release == TapOrHoldRelease.DropRecording) Cancel?.Invoke(); // e.g. Right Ctrl + C
                         // short tap: recording keeps running until the next press
                     }
                     break;

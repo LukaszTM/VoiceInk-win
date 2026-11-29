@@ -22,6 +22,9 @@ public sealed class DictationPipeline
     DictationContext? _lastCtx;
     string _lastText = "";
     readonly LivePreview _preview = new();
+    /// <summary>Longest single recording. A hands-free recording that was forgotten must not fill the memory.</summary>
+    public const int MaxRecordingMinutes = 60;
+    CancellationTokenSource? _limitCts;
 
     public PipelineState State { get; private set; } = PipelineState.Idle;
     public string? ModeName => _cfg?.ModeName;
@@ -61,12 +64,28 @@ public sealed class DictationPipeline
             Set(PipelineState.Recording, _cfg.ModeName);
             TranscriptionService.PreloadLocal(_cfg.ModelId);
             _preview.Start(_audio, _cfg);
+            StartLimit();
         }
         catch (Exception ex) { Fail(ex); }
     }
 
+    /// <summary>Stops and transcribes the recording when it reaches <see cref="MaxRecordingMinutes"/>.</summary>
+    void StartLimit()
+    {
+        _limitCts?.Cancel();
+        var cts = _limitCts = new CancellationTokenSource();
+        var ui = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+        Task.Delay(TimeSpan.FromMinutes(MaxRecordingMinutes), cts.Token).ContinueWith(_ => ui.BeginInvoke(() =>
+        {
+            if (cts.IsCancellationRequested || State != PipelineState.Recording) return;
+            Error?.Invoke(Loc.F("Recording stopped after {0} minutes (the limit for one recording).", MaxRecordingMinutes));
+            _ = StopAsync();
+        }), TaskContinuationOptions.OnlyOnRanToCompletion);
+    }
+
     public void Cancel()
     {
+        _limitCts?.Cancel();
         if (State == PipelineState.Recording) { _preview.Stop(); _audio.Stop(); Set(PipelineState.Idle); }
         else if (IsBusy) _cts?.Cancel();
     }
@@ -74,6 +93,7 @@ public sealed class DictationPipeline
     public async Task StopAsync()
     {
         if (State != PipelineState.Recording || _cfg == null) return;
+        _limitCts?.Cancel();
         _preview.Stop();
         var samples = _audio.Stop();
         var secs = (DateTime.Now - _recStart).TotalSeconds;
