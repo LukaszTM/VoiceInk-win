@@ -51,6 +51,11 @@
     <EmbeddedResource Include="Resources/VoiceInk.g.resources" LogicalName="VoiceInk.g.resources" />
   </ItemGroup>
 
+  <!-- GPL wymaga dolaczenia tekstu licencji do kazdej kopii programu. -->
+  <ItemGroup>
+    <None Include="../../LICENSE" Link="LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- Paczka jest tylko dla Windows x64: usun biblioteki Whispera dla innych systemow (ok. 85 MB). -->
   <Target Name="RemoveUnusedWhisperRuntimes" AfterTargets="Publish">
     <RemoveDir Directories="$(PublishDir)runtimes/vulkan/linux-x64;$(PublishDir)runtimes/win-arm64;$(PublishDir)runtimes/win-x86" />
