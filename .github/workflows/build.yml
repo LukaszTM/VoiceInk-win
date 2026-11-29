@@ -28,23 +28,28 @@ jobs:
           dotnet-version: "9.0.x"
 
       - name: Publish
-        run: dotnet publish src/VoiceInk.Windows/VoiceInk.csproj -c Release -o publish
+        run: dotnet publish src/VoiceScr.Windows/VoiceScr.csproj -c Release -o publish
 
       # Starts the real app and checks that it is still alive after 20 seconds.
       - name: Smoke test (published folder)
         shell: pwsh
         run: |
-          $p = Start-Process -FilePath "publish\VoiceInk.exe" -ArgumentList "--multi" -PassThru
+          # Data left by the app under its previous name must be taken over.
+          New-Item -ItemType Directory -Force "$env:APPDATA\VoiceInk" | Out-Null
+          Set-Content "$env:APPDATA\VoiceInk\migration-test.txt" "old data"
+          $p = Start-Process -FilePath "publish\VoiceScr.exe" -ArgumentList "--multi" -PassThru
           Start-Sleep -Seconds 20
           $p.Refresh()
           if ($p.HasExited) {
             Get-WinEvent -LogName Application -MaxEvents 20 -ErrorAction SilentlyContinue |
               Where-Object { $_.ProviderName -match '\.NET Runtime|Application Error' } |
               Format-List TimeCreated, ProviderName, Message
-            throw "VoiceInk exited early with code $($p.ExitCode)"
+            throw "VoiceScr exited early with code $($p.ExitCode)"
           }
+          if (-not (Test-Path "$env:APPDATA\VoiceScr\migration-test.txt")) { throw "Data folder of the previous name was not taken over" }
+          if (Test-Path "$env:APPDATA\VoiceInk") { throw "Old data folder is still there" }
           "Running: PID $($p.Id), windows: $((Get-Process -Id $p.Id).MainWindowTitle)"
-          Get-ChildItem "$env:APPDATA\VoiceInk" -Recurse -ErrorAction SilentlyContinue | Select-Object FullName, Length
+          Get-ChildItem "$env:APPDATA\VoiceScr" -Recurse -ErrorAction SilentlyContinue | Select-Object FullName, Length
           Stop-Process -Id $p.Id -Force
 
       - name: Build installer
@@ -52,30 +57,30 @@ jobs:
         run: |
           $nsis = "${env:ProgramFiles(x86)}\NSIS\makensis.exe"
           if (-not (Test-Path $nsis)) { choco install nsis -y --no-progress }
-          & $nsis /V2 "/DSRC=$PWD\publish" "/DICON=$PWD\src\VoiceInk.Windows\app.ico" "/DVERSION=$env:VERSION" "/DOUTFILE=$PWD\VoiceInk-Setup-$env:VERSION.exe" installer\VoiceInk.nsi
+          & $nsis /V2 "/DSRC=$PWD\publish" "/DICON=$PWD\src\VoiceScr.Windows\app.ico" "/DVERSION=$env:VERSION" "/DOUTFILE=$PWD\VoiceScr-Setup-$env:VERSION.exe" installer\VoiceScr.nsi
           if ($LASTEXITCODE -ne 0) { throw "makensis failed" }
 
       # Installs silently, starts the installed app, then uninstalls silently.
       - name: Smoke test (installer)
         shell: pwsh
         run: |
-          $setup = "VoiceInk-Setup-$env:VERSION.exe"
+          $setup = "VoiceScr-Setup-$env:VERSION.exe"
           Start-Process -FilePath $setup -ArgumentList "/S" -Wait
-          $dir = "$env:LOCALAPPDATA\Programs\VoiceInk"
-          if (-not (Test-Path "$dir\VoiceInk.exe")) { throw "Installer did not create $dir\VoiceInk.exe" }
-          if (-not (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\VoiceInk.lnk")) { throw "Start menu shortcut missing" }
-          $p = Start-Process -FilePath "$dir\VoiceInk.exe" -ArgumentList "--multi" -PassThru
+          $dir = "$env:LOCALAPPDATA\Programs\VoiceScr"
+          if (-not (Test-Path "$dir\VoiceScr.exe")) { throw "Installer did not create $dir\VoiceScr.exe" }
+          if (-not (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\VoiceScr.lnk")) { throw "Start menu shortcut missing" }
+          $p = Start-Process -FilePath "$dir\VoiceScr.exe" -ArgumentList "--multi" -PassThru
           Start-Sleep -Seconds 15
           $p.Refresh()
-          if ($p.HasExited) { throw "Installed VoiceInk exited early with code $($p.ExitCode)" }
+          if ($p.HasExited) { throw "Installed VoiceScr exited early with code $($p.ExitCode)" }
           Stop-Process -Id $p.Id -Force
           Start-Sleep -Seconds 2
           Start-Process -FilePath "$dir\Uninstall.exe" -ArgumentList "/S" -Wait
           Start-Sleep -Seconds 5
-          if (Test-Path "$dir\VoiceInk.exe") { throw "Uninstaller left $dir\VoiceInk.exe behind" }
+          if (Test-Path "$dir\VoiceScr.exe") { throw "Uninstaller left $dir\VoiceScr.exe behind" }
 
       - uses: actions/upload-artifact@v4
         with:
-          name: VoiceInk-Setup-${{ env.VERSION }}
-          path: VoiceInk-Setup-${{ env.VERSION }}.exe
+          name: VoiceScr-Setup-${{ env.VERSION }}
+          path: VoiceScr-Setup-${{ env.VERSION }}.exe
           if-no-files-found: error

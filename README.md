@@ -1,4 +1,7 @@
-# VoiceInk dla Windows
+# VoiceScr
+
+Dawniej „VoiceInk dla Windows”. Przy pierwszym uruchomieniu pod nową nazwą program
+przejmuje dotychczasowe ustawienia, historię i pobrane modele.
 
 Dyktowanie głosowe do dowolnej aplikacji: przytrzymaj skrót, mów, puść — tekst
 zostanie wpisany tam, gdzie jest kursor. Rozpoznawanie mowy działa lokalnie
@@ -6,20 +9,20 @@ zostanie wpisany tam, gdzie jest kursor. Rozpoznawanie mowy działa lokalnie
 
 ## Instalacja
 
-Uruchom `VoiceInk-Setup-0.2.0.exe` (Windows 10/11, 64-bit). Instalator:
+Uruchom `VoiceScr-Setup-0.2.0.exe` (Windows 10/11, 64-bit). Instalator:
 
-- instaluje aplikację dla bieżącego użytkownika w `%LOCALAPPDATA%\Programs\VoiceInk`
+- instaluje aplikację dla bieżącego użytkownika w `%LOCALAPPDATA%\Programs\VoiceScr`
   i nie wymaga uprawnień administratora,
 - dodaje skrót w menu Start (opcjonalnie na pulpicie) i wpis w „Aplikacje i funkcje”,
 - przy aktualizacji zastępuje pliki programu; ustawienia, historia i modele
-  (`%APPDATA%\VoiceInk`) zostają.
+  (`%APPDATA%\VoiceScr`) zostają.
 
 Instalator nie jest podpisany cyfrowo, więc Windows SmartScreen pokaże
 ostrzeżenie („Więcej informacji” → „Uruchom mimo to”).
 
 Instalator powstaje automatycznie w GitHub Actions (zakładka **Actions** →
 ostatnie uruchomienie → **Artifacts**). Bez instalatora wystarczy pobrać
-zawartość repozytorium i uruchomić `VoiceInk.exe`; .NET jest dołączony.
+zawartość repozytorium i uruchomić `VoiceScr.exe`; .NET jest dołączony.
 
 ## Zintegrowana karta graficzna
 
@@ -71,8 +74,8 @@ albo **Small (Quantized)**. Modele Large są na takim sprzęcie bardzo wolne.
 
 Ustawienia można wymusić zmiennymi środowiskowymi:
 
-- `VOICEINK_THREADS` — liczba wątków Whispera,
-- `VOICEINK_UNLOAD_MINUTES` — po ilu minutach zwalniać model (0 = nigdy).
+- `VOICESCR_THREADS` — liczba wątków Whispera,
+- `VOICESCR_UNLOAD_MINUTES` — po ilu minutach zwalniać model (0 = nigdy).
 
 Aktualne wartości pokazuje **Settings → Diagnostics → Copy diagnostics**.
 
@@ -81,20 +84,20 @@ Aktualne wartości pokazuje **Settings → Diagnostics → Copy diagnostics**.
 Wymagany .NET SDK 9.
 
 ```
-cd src/VoiceInk.Windows
+cd src/VoiceScr.Windows
 dotnet publish -c Release -o ../../publish
 ```
 
 Instalator (wymaga [NSIS 3](https://nsis.sourceforge.io/)), z katalogu głównego:
 
 ```
-makensis -DSRC=publish -DICON=src/VoiceInk.Windows/app.ico -DVERSION=0.2.0 installer/VoiceInk.nsi
+makensis -DSRC=publish -DICON=src/VoiceScr.Windows/app.ico -DVERSION=0.2.0 installer/VoiceScr.nsi
 ```
 
-Kod w `src/VoiceInk.Windows` został odtworzony z opublikowanego `VoiceInk.dll`
+Kod w `src/VoiceScr.Windows` został odtworzony z opublikowanego `VoiceScr.dll`
 (dekompilacja), dlatego nie ma komentarzy, a część nazw zmiennych jest
 automatyczna. Interfejs XAML jest dołączony jako skompilowany plik
-`Resources/VoiceInk.g.resources`.
+`Resources/VoiceScr.g.resources`.
 
 ## Pochodzenie i licencja
 
