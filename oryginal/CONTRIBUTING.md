@@ -1,14 +1,14 @@
 # Contributing
 
-Thanks for helping! This is a community port of VoiceInk to Windows (GPL-3.0).
+Thanks for helping! VoiceScr is a community port of VoiceInk (macOS) to Windows (GPL-3.0).
 
 ## Getting started
 
 ```powershell
-git clone https://github.com/OWNER/voiceink-windows
-cd voiceink-windows
-dotnet build VoiceInk.Windows.sln -c Release
-dotnet test  VoiceInk.Windows.sln -c Release
+git clone https://github.com/LukaszTM/VoiceInk-win
+cd VoiceInk-win
+dotnet build VoiceScr.Windows.sln -c Release
+dotnet test  VoiceScr.Windows.sln -c Release
 ```
 
 Requirements: Windows 10/11, .NET 9 SDK.
@@ -17,9 +17,9 @@ Requirements: Windows 10/11, .NET 9 SDK.
 
 | Path | What |
 |---|---|
-| `src/VoiceInk.Windows/Core` | settings, contracts, the dictation pipeline, prompts, localization (`Loc`) |
-| `src/VoiceInk.Windows/Services` | shortcuts, audio, paste, transcription, enhancement, modes, context, data (dictionary, history…) |
-| `src/VoiceInk.Windows/UI` | WPF windows and pages (code-built UI) |
+| `src/VoiceScr.Windows/Core` | settings, contracts, the dictation pipeline, prompts, localization (`Loc`) |
+| `src/VoiceScr.Windows/Services` | shortcuts, audio, paste, transcription, enhancement, modes, context, data (dictionary, history…) |
+| `src/VoiceScr.Windows/UI` | WPF windows and pages (code-built UI) |
 | `tests/` | unit tests (pure logic: text processing, dictionary, phonetics, validators) |
 
 The dictation flow lives in `Core/DictationPipeline.cs`: resolve mode → record → transcribe → dictionary → enhance/assistant → paste → history.
@@ -36,7 +36,7 @@ The dictation flow lives in `Core/DictationPipeline.cs`: resolve mode → record
 
 ## Diagnostics flag (developers)
 
-`VoiceInk.exe --selftest path\to\16khz-mono-16bit.wav` feeds a recording through the full pipeline (transcribe → dictionary →
+`VoiceScr.exe --selftest path\to\16khz-mono-16bit.wav` feeds a recording through the full pipeline (transcribe → dictionary →
 AI → paste → history) after 4 seconds, pasting into whatever window has focus, then exits. `--multi` allows a second instance.
 
 ## Reporting bugs

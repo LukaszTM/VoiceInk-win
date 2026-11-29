@@ -2,7 +2,7 @@
 bin/
 obj/
 publish/
-VoiceInk-Windows/
+VoiceScr-Windows/
 *.zip
 # IDE / OS
 .vs/

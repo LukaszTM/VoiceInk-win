@@ -1,11 +1,11 @@
-# VoiceInk for Windows
+# VoiceScr
 
-[![CI](https://github.com/OWNER/voiceink-windows/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/voiceink-windows/actions/workflows/ci.yml)
+[![CI](https://github.com/LukaszTM/VoiceInk-win/actions/workflows/ci.yml/badge.svg)](https://github.com/LukaszTM/VoiceInk-win/actions/workflows/ci.yml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 ![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6)
 ![.NET](https://img.shields.io/badge/.NET-9-512BD4)
 
-> **Unofficial community port.** This project is a Windows re-implementation of
+> **Unofficial community port.** VoiceScr (formerly "VoiceInk for Windows") is a Windows re-implementation of
 > [VoiceInk](https://github.com/Beingpax/VoiceInk) for macOS by Prakash Joshi Pax. It is not affiliated with or endorsed by the
 > original author. See [NOTICE.md](NOTICE.md). [Polska wersja README](README.pl.md).
 
@@ -43,7 +43,7 @@ GPU-accelerated through Vulkan, so your audio never has to leave your machine.
 
 ## Install
 
-Download the latest `VoiceInk-Windows-win-x64.zip` from [Releases](../../releases), unzip anywhere and run `VoiceInk.exe`
+Download the latest `VoiceScr-Windows-win-x64.zip` from [Releases](../../releases), unzip anywhere and run `VoiceScr.exe`
 (no installer, no .NET install needed). On first start, open **Models**, download a model and set it as default.
 
 Recommended models: **Large v3 Turbo (Quantized, 547 MB)** for the best quality/speed on a GPU (works very well for Polish and
@@ -54,17 +54,17 @@ other non-English languages); **Base/Small** on weak hardware; avoid the `.en` m
 Requires Windows 10/11 and the [.NET 9 SDK](https://dotnet.microsoft.com/download).
 
 ```powershell
-dotnet build VoiceInk.Windows.sln -c Release
-dotnet test  VoiceInk.Windows.sln -c Release
-dotnet run   --project src/VoiceInk.Windows -c Release
+dotnet build VoiceScr.Windows.sln -c Release
+dotnet test  VoiceScr.Windows.sln -c Release
+dotnet run   --project src/VoiceScr.Windows -c Release
 
 # self-contained release build
-dotnet publish src/VoiceInk.Windows -c Release -r win-x64 --self-contained true -o publish
+dotnet publish src/VoiceScr.Windows -c Release -r win-x64 --self-contained true -o publish
 ```
 
 ## Data & privacy
 
-Settings, dictionary, history and downloaded models live in `%APPDATA%\VoiceInk`. API keys are encrypted with Windows DPAPI
+Settings, dictionary, history and downloaded models live in `%APPDATA%\VoiceScr`. API keys are encrypted with Windows DPAPI
 (current user only) and are never included in backups. Audio is processed locally unless you explicitly choose a cloud
 transcription model; text is sent to an AI provider only if you enable AI enhancement or the assistant.
 

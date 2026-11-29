@@ -1,9 +1,9 @@
-# VoiceInk dla Windows
+# VoiceScr
 
-[![CI](https://github.com/OWNER/voiceink-windows/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/voiceink-windows/actions/workflows/ci.yml)
+[![CI](https://github.com/LukaszTM/VoiceInk-win/actions/workflows/ci.yml/badge.svg)](https://github.com/LukaszTM/VoiceInk-win/actions/workflows/ci.yml)
 [![Licencja: GPL v3](https://img.shields.io/badge/Licencja-GPLv3-blue.svg)](LICENSE)
 
-> **Nieoficjalny port społecznościowy.** To reimplementacja [VoiceInk](https://github.com/Beingpax/VoiceInk) (macOS, autor:
+> **Nieoficjalny port społecznościowy.** VoiceScr (dawniej „VoiceInk dla Windows”) to reimplementacja [VoiceInk](https://github.com/Beingpax/VoiceInk) (macOS, autor:
 > Prakash Joshi Pax) na Windows. Projekt nie jest powiązany z oryginalnym autorem ani przez niego wspierany. Zobacz
 > [NOTICE.md](NOTICE.md). [English README](README.md).
 
@@ -35,7 +35,7 @@ w aplikacji, w której piszesz. Rozpoznawanie mowy działa **lokalnie** na Twoim
 
 ## Instalacja
 
-Pobierz `VoiceInk-Windows-win-x64.zip` z [Releases](../../releases), rozpakuj i uruchom `VoiceInk.exe` (bez instalatora, bez
+Pobierz `VoiceScr-Windows-win-x64.zip` z [Releases](../../releases), rozpakuj i uruchom `VoiceScr.exe` (bez instalatora, bez
 instalowania .NET). Przy pierwszym uruchomieniu wejdź w **Modele**, pobierz model i ustaw go jako domyślny.
 
 Zalecany model dla polskiego: **Large v3 Turbo (Quantized, 547 MB)**. Unikaj modeli z końcówką `.en` (tylko angielski).
@@ -45,14 +45,14 @@ Zalecany model dla polskiego: **Large v3 Turbo (Quantized, 547 MB)**. Unikaj mod
 Wymagane: Windows 10/11 i [.NET 9 SDK](https://dotnet.microsoft.com/download).
 
 ```powershell
-dotnet build VoiceInk.Windows.sln -c Release
-dotnet test  VoiceInk.Windows.sln -c Release
-dotnet run   --project src/VoiceInk.Windows -c Release
+dotnet build VoiceScr.Windows.sln -c Release
+dotnet test  VoiceScr.Windows.sln -c Release
+dotnet run   --project src/VoiceScr.Windows -c Release
 ```
 
 ## Dane i prywatność
 
-Ustawienia, słownik, historia i modele są w `%APPDATA%\VoiceInk`. Klucze API są szyfrowane przez Windows DPAPI i nigdy nie trafiają
+Ustawienia, słownik, historia i modele są w `%APPDATA%\VoiceScr`. Klucze API są szyfrowane przez Windows DPAPI i nigdy nie trafiają
 do kopii zapasowych. Dźwięk jest przetwarzany lokalnie, chyba że wybierzesz model chmurowy; tekst trafia do dostawcy AI tylko po
 włączeniu ulepszania AI lub asystenta.
 
