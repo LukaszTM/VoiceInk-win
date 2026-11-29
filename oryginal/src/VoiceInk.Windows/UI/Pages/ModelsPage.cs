@@ -164,6 +164,13 @@ public class ModelsPage : UserControl
     {
         var tb = Header(Loc.T("Local models (whisper.cpp)"), Loc.T("Run privately on this PC. Models are ggml files downloaded from Hugging Face."));
         _root.Children.Add(new TextBlock { Text = Loc.T(TranscriptionService.LocalRuntimeNote), Foreground = Dim, FontSize = 11, Margin = new Thickness(0, 0, 0, 6) });
+        string[] accModes = { "auto", "gpu", "cpu" };
+        var accCombo = SaUi.Combo(new[] { "Automatic (measure and use the faster)", "Graphics card (Vulkan)", "Processor only" },
+            Math.Max(0, Array.IndexOf(accModes, AccelerationSettings.Current.Mode)), i => { Acceleration.SetMode(accModes[i]); Rebuild(); }, 280);
+        var accReset = new Button { Content = Loc.T("Measure again"), Padding = new Thickness(10, 3, 10, 3), VerticalAlignment = VerticalAlignment.Center };
+        accReset.Click += (_, _) => { Acceleration.ResetMeasurements(); Rebuild(); };
+        _root.Children.Add(SaUi.Row("Acceleration", accCombo, accReset));
+        _root.Children.Add(new TextBlock { Text = Acceleration.Status(DefaultId), Foreground = Dim, FontSize = 11, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 2, 0, 8) });
         var imp = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
         imp.Children.Add(Btn(Loc.T("Import custom ggml .bin..."), ImportModel));
         ((Button)imp.Children[0]).Margin = new Thickness(0);

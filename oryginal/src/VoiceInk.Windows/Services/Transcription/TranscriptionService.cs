@@ -18,9 +18,49 @@ public static class TranscriptionService
 
     public static void UnloadLocal() => Local.Unload();
 
-    /// <summary>Warm up the local model in the background (no-op for cloud/missing models).</summary>
+    /// <summary>Starts loading the local model for <paramref name="modelId"/> without blocking (no-op for cloud models).</summary>
+    public static void PreloadLocal(string? modelId)
+    {
+        try
+        {
+            var id = string.IsNullOrEmpty(modelId) ? "ggml-base" : modelId;
+            var model = ModelCatalog.Find(id);
+            if (model == null || model.Kind == ModelKind.Local)
+            {
+                var localId = model?.Id ?? id;
+                Task.Run(() => Local.EnsureLoadedAsync(localId));
+            }
+        }
+        catch { }
+    }
+
+    /// <summary>True when <paramref name="modelId"/> is a local model that is already downloaded.</summary>
+    public static bool IsLocalReady(string? modelId)
+    {
+        var id = string.IsNullOrEmpty(modelId) ? "ggml-base" : modelId;
+        var model = ModelCatalog.Find(id);
+        if (model != null && model.Kind != ModelKind.Local) return false;
+        return ModelManager.IsDownloaded(model?.Id ?? id);
+    }
+
+    /// <summary>Quick transcription of a recording in progress, for the live preview.</summary>
+    public static async Task<string> PreviewLocalAsync(float[] samples16k, ResolvedConfig cfg, CancellationToken ct)
+    {
+        var id = string.IsNullOrEmpty(cfg.ModelId) ? "ggml-base" : cfg.ModelId;
+        var model = ModelCatalog.Find(id);
+        return await Local.TranscribeAsync(samples16k, model?.Id ?? id, cfg.Language, Array.Empty<string>(), ct);
+    }
+
+    /// <summary>Warm up the local model in the background (no-op for cloud/missing models). Waits a moment first so the app appears quickly on slow computers.</summary>
     public static Task PrewarmAsync(string modelId, string language)
-        => ModelManager.IsDownloaded(modelId) ? Task.Run(() => Local.PrewarmAsync(modelId, language)) : Task.CompletedTask;
+    {
+        if (!ModelManager.IsDownloaded(modelId)) return Task.CompletedTask;
+        return Task.Run(async () =>
+        {
+            await Task.Delay(PerformanceTuning.PrewarmDelayMs);
+            await Local.PrewarmAsync(modelId, language);
+        });
+    }
 
     public static async Task<string> TranscribeAsync(float[] samples16k, ResolvedConfig cfg, IReadOnlyList<string> vocabulary, CancellationToken ct = default)
     {

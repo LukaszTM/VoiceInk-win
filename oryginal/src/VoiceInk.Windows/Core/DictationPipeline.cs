@@ -21,17 +21,21 @@ public sealed class DictationPipeline
     ResolvedConfig? _lastCfg;
     DictationContext? _lastCtx;
     string _lastText = "";
+    readonly LivePreview _preview = new();
 
     public PipelineState State { get; private set; } = PipelineState.Idle;
     public string? ModeName => _cfg?.ModeName;
     public event Action<PipelineState, string?>? StateChanged;
     public event Action<float>? Level;
     public event Action<string>? Error;
+    /// <summary>Text recognised so far while recording (raised on a worker thread).</summary>
+    public event Action<string>? PreviewText;
 
     public DictationPipeline(AudioService audio)
     {
         _audio = audio;
         _audio.Level += l => Level?.Invoke(l);
+        _preview.Text += t => PreviewText?.Invoke(t);
     }
 
     void Set(PipelineState s, string? msg = null)
@@ -55,19 +59,22 @@ public sealed class DictationPipeline
             _audio.Start(_cfg);
             _recStart = DateTime.Now;
             Set(PipelineState.Recording, _cfg.ModeName);
+            TranscriptionService.PreloadLocal(_cfg.ModelId);
+            _preview.Start(_audio, _cfg);
         }
         catch (Exception ex) { Fail(ex); }
     }
 
     public void Cancel()
     {
-        if (State == PipelineState.Recording) { _audio.Stop(); Set(PipelineState.Idle); }
+        if (State == PipelineState.Recording) { _preview.Stop(); _audio.Stop(); Set(PipelineState.Idle); }
         else if (IsBusy) _cts?.Cancel();
     }
 
     public async Task StopAsync()
     {
         if (State != PipelineState.Recording || _cfg == null) return;
+        _preview.Stop();
         var samples = _audio.Stop();
         var secs = (DateTime.Now - _recStart).TotalSeconds;
         if (samples.Length < 16000 * 0.4) { Set(PipelineState.Idle); return; }

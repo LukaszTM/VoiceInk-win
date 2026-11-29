@@ -205,6 +205,7 @@ public class AudioPage : UserControl
         sec.Children.Add(SaUi.Check("Show timer", r.ShowTimer, v => { r.ShowTimer = v; r.Save(); }));
         sec.Children.Add(SaUi.Check("Show mode name", r.ShowModeName, v => { r.ShowModeName = v; r.Save(); }));
         sec.Children.Add(SaUi.Check("Show cancel button", r.ShowCancelButton, v => { r.ShowCancelButton = v; r.Save(); }));
+        sec.Children.Add(SaUi.Check("Show live text preview while recording (local models; uses more CPU)", r.LivePreview, v => { r.LivePreview = v; r.Save(); }));
         sec.Children.Add(SaUi.Row("", SaUi.Btn("Preview overlay", () => OverlayWindow.Instance?.Preview(), 130)));
     }
 }

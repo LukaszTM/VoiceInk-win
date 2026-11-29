@@ -1,4 +1,5 @@
 using VoiceInk.Windows.Core;
+using VoiceInk.Windows.Services;
 using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
@@ -43,6 +44,13 @@ public sealed class OverlayWindow : Window
     readonly Stopwatch _clock = new();
     readonly Stopwatch _anim = Stopwatch.StartNew();
     readonly Border _pill;
+    readonly StackPanel _root = new() { Orientation = Orientation.Vertical };
+    readonly TextBlock _previewText = new() { Foreground = Brushes.White, FontSize = 13, TextWrapping = TextWrapping.Wrap, MaxWidth = 420 };
+    readonly Border _previewBox = new()
+    {
+        Background = new SolidColorBrush(Color.FromArgb(232, 28, 28, 30)), CornerRadius = new CornerRadius(12), Padding = new Thickness(12, 8, 12, 8),
+        HorizontalAlignment = HorizontalAlignment.Center, Visibility = Visibility.Collapsed, IsHitTestVisible = false
+    };
     float _target, _smooth;
     bool _meter;
     int _showVersion;
@@ -87,10 +95,15 @@ public sealed class OverlayWindow : Window
             CornerRadius = new CornerRadius(20),
             Padding = new Thickness(8, 6, 16, 6),
             Child = row,
-            Effect = new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 14, Opacity = 0.45, ShadowDepth = 2 },
+            // The shadow is costly to redraw 15-30 times a second, so low-end computers go without it.
+            Effect = PerformanceTuning.LowEnd ? null : new System.Windows.Media.Effects.DropShadowEffect { BlurRadius = 14, Opacity = 0.45, ShadowDepth = 2 },
             Margin = new Thickness(14)
         };
-        Content = _pill;
+        _pill.HorizontalAlignment = HorizontalAlignment.Center;
+        _previewBox.Child = _previewText;
+        _root.Children.Add(_previewBox);
+        _root.Children.Add(_pill);
+        Content = _root;
 
         _tick.Tick += (_, _) => Tick();
         SourceInitialized += (_, _) =>
@@ -128,6 +141,8 @@ public sealed class OverlayWindow : Window
         _bars.Visibility = rs.ShowVisualizer || !meter ? Visibility.Visible : Visibility.Collapsed;
         _timer.Visibility = meter && rs.ShowTimer ? Visibility.Visible : Visibility.Collapsed;
         _pill.Opacity = Math.Clamp(rs.OpacityPercent, 40, 100) / 100.0;
+        if (!meter || !_meter) ClearPreview();
+        ArrangePreview(rs.Position == "top" || rs.Position == "cursor");
 
         if (meter && !_meter) { _clock.Restart(); Array.Clear(_hist); _smooth = 0; }
         _meter = meter;
@@ -143,8 +158,40 @@ public sealed class OverlayWindow : Window
         Place();
         Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => { if (v == _showVersion) Place(); })); // re-place once DPI/size settled
         BeginAnimation(OpacityProperty, new DoubleAnimation(1, TimeSpan.FromMilliseconds(120)));
-        if (!_tick.IsEnabled) { _anim.Restart(); _tick.Start(); }
+        if (!_tick.IsEnabled) { _tick.Interval = TimeSpan.FromMilliseconds(PerformanceTuning.OverlayFrameMs); _anim.Restart(); _tick.Start(); }
         Tick();
+    }
+
+    /// <summary>Shows the text recognised so far next to the pill while recording (see <see cref="LivePreview"/>).</summary>
+    public void SetPreview(string text)
+    {
+        if (!_meter || !IsVisible) return;
+        text = LivePreview.Tail(text);
+        if (text.Length == 0) return;
+        _previewText.Text = text;
+        _previewBox.Visibility = Visibility.Visible;
+        // Placed at the mouse when recording started; do not chase the cursor on every update.
+        if (RecorderSettings.Current.Position == "cursor") return;
+        int v = _showVersion;
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() => { if (v == _showVersion) Place(); }));
+    }
+
+    void ClearPreview()
+    {
+        _previewText.Text = "";
+        _previewBox.Visibility = Visibility.Collapsed;
+    }
+
+    /// <summary>Keeps the pill where it was: the preview grows away from the screen edge (below the pill at the top, above it otherwise).</summary>
+    void ArrangePreview(bool below)
+    {
+        int index = below ? 1 : 0;
+        if (_root.Children.IndexOf(_previewBox) != index)
+        {
+            _root.Children.Remove(_previewBox);
+            _root.Children.Insert(index, _previewBox);
+        }
+        _previewBox.Margin = below ? new Thickness(14, -6, 14, 14) : new Thickness(14, 14, 14, -6);
     }
 
     /// <summary>Thread-safe: may be called from any thread.</summary>
@@ -170,6 +217,7 @@ public sealed class OverlayWindow : Window
     public void Preview()
     {
         ShowState(Loc.T("Preview"), Brushes.Tomato, true);
+        if (RecorderSettings.Current.LivePreview) SetPreview(Loc.T("The text you dictate appears here while you speak."));
         var sw = Stopwatch.StartNew();
         var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };
         t.Tick += (_, _) =>

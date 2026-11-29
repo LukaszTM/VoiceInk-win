@@ -35,6 +35,7 @@ public partial class App : System.Windows.Application
         if (!first && Array.IndexOf(Environment.GetCommandLineArgs(), "--multi") < 0) { Shutdown(); return; }
 
         Settings = AppSettings.Load();
+        Acceleration.Init();
         History = new HistoryStore();
         Audio = new AudioService();
         Pipeline = new DictationPipeline(Audio);
@@ -42,6 +43,7 @@ public partial class App : System.Windows.Application
         _overlay = new OverlayWindow();
 
         Pipeline.Level += l => _overlay.SetLevel(l);
+        Pipeline.PreviewText += t => _overlay.Dispatcher.BeginInvoke(() => _overlay.SetPreview(t));
         Pipeline.Error += msg => Notify("VoiceInk", msg);
         Pipeline.StateChanged += (s, msg) =>
         {

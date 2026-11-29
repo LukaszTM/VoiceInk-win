@@ -1,4 +1,5 @@
 using VoiceInk.Windows.Core;
+using VoiceInk.Windows.Services;
 
 namespace VoiceInk.Windows.UI;
 
@@ -16,6 +17,8 @@ public sealed class RecorderSettings
     public bool ShowModeName { get; set; } = true;
     public bool ShowCancelButton { get; set; } = true;
     public int OpacityPercent { get; set; } = 94;
+    /// <summary>Show the recognised text while still recording. Off by default on low-end computers.</summary>
+    public bool LivePreview { get; set; } = !PerformanceTuning.LowEnd;
 
     static RecorderSettings? _cur;
     public static RecorderSettings Current => _cur ??= JsonStore.Load<RecorderSettings>("recorder");

@@ -150,6 +150,17 @@ public sealed class AudioService : IDisposable
         }
     }
 
+    /// <summary>Copy of the last <paramref name="maxSamples"/> samples of the recording in progress (empty when not recording).</summary>
+    public float[] Snapshot(int maxSamples)
+    {
+        if (!_recording) return Array.Empty<float>();
+        lock (_lock)
+        {
+            int n = Math.Min(maxSamples, _samples.Count);
+            return _samples.GetRange(_samples.Count - n, n).ToArray();
+        }
+    }
+
     /// <summary>Stops and returns 16 kHz mono float samples.</summary>
     public float[] Stop()
     {

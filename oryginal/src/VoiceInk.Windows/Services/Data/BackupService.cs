@@ -175,6 +175,7 @@ public static class DiagnosticsService
         sb.AppendLine("OS: " + System.Runtime.InteropServices.RuntimeInformation.OSDescription + " (" + System.Runtime.InteropServices.RuntimeInformation.OSArchitecture + ")");
         sb.AppendLine(".NET: " + System.Runtime.InteropServices.RuntimeInformation.FrameworkDescription);
         sb.AppendLine("CPU cores: " + Environment.ProcessorCount);
+        sb.AppendLine(PerformanceTuning.Summary);
         try
         {
             var gc = GC.GetGCMemoryInfo();
