@@ -139,6 +139,17 @@ Sprawdzone automatycznie:
 - w GitHub Actions (serwer Windows bez mikrofonu i bez karty graficznej): program się
   buduje, startuje i działa po 20 sekundach, stary folder danych jest przejmowany,
   instalator instaluje, zainstalowany program startuje, deinstalator usuwa.
+  Ostatnie uruchomienie na commicie `314e762` przeszło w całości (30 listopada 2026).
+
+Sprawdzone ręcznie 30 listopada 2026 na komputerze z kartą graficzną:
+
+- program startuje, strony Modele, Skróty, Audio i dźwięki oraz Ustawienia otwierają się
+  bez błędów, widać nowe modele, wiersz Przyspieszenie, „Stuknij lub przytrzymaj”
+  i przełącznik podglądu; „Podgląd nakładki” pokazuje pasek z tekstem,
+- całe dyktowanie przez `--selftest` (mowa z syntezatora Windows, model Large v3 Turbo
+  Quantized, Vulkan): tekst został rozpoznany i wklejony do Notatnika,
+- nazwy plików nowych modeli istnieją na Hugging Face (`ggml-base-q5_1`, `ggml-small`,
+  `ggml-small-q5_1`).
 
 **Niesprawdzone przez nikogo — do przetestowania na laptopie:**
 
@@ -150,8 +161,8 @@ Sprawdzone automatycznie:
 4. Podgląd tekstu na żywo nad paskiem nagrywania (**Audio & Sounds → Recorder overlay**).
 5. Karta graficzna: **Models → Acceleration** — jaki komunikat i czasy po pierwszym
    dyktowaniu; czy tekst w trybie „Karta graficzna” nie jest zniekształcony.
-6. Pobranie modeli „Base (Quantized)”, „Small”, „Small (Quantized)” — nazwy plików
-   (`ggml-base-q5_1`, `ggml-small`, `ggml-small-q5_1`) nie były sprawdzone w źródle pobierania.
+6. Pobranie modeli „Base (Quantized)”, „Small”, „Small (Quantized)” w aplikacji
+   (same pliki istnieją na Hugging Face).
 7. Dyktowanie po ponad 5 minutach przerwy (model jest wtedy zwalniany z pamięci).
 8. Limit 60 minut na jedno nagranie.
 9. Płynność na baterii i na słabszym sprzęcie.
@@ -193,7 +204,7 @@ Skompilowanej aplikacji nie trzyma się już w repozytorium: rozdawaj instalator
 |---|---|
 | Scalenie gałęzi roboczej z `main` | do decyzji; `main` ma nadal starą paczkę |
 | Nazwa repozytorium `VoiceInk-win` | zmienia się w ustawieniach repozytorium na GitHubie |
-| Ikona `app.ico` | nie wiadomo, czy pochodzi z oryginalnego VoiceInk; jeśli tak, wymienić |
+| Ikona `app.ico` | różni się od ikony VoiceInk (pomarańczowa fala dźwięku, a nie niebieski mikrofon z piórem), ale jej autor jest nieznany; ustalić pochodzenie |
 | Zrzuty ekranu w `docs/screenshots` | pokazują jeszcze nazwę VoiceInk; zrobić nowe |
 | Podpis cyfrowy instalatora | brak; SmartScreen ostrzega. Wymaga kupionego certyfikatu |
 | Automatyczne aktualizacje | brak |
